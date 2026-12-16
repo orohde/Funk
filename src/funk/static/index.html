@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Funk!</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0a2a5c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Funk!">
+  <link rel="stylesheet" href="vendor/theme_horizon.css" id="theme-light">
+  <link rel="stylesheet" href="vendor/theme_horizon_dark.css" id="theme-dark" disabled>
+  <link rel="stylesheet" href="vendor/fundamental.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="funk.css">
+</head>
+<body>
+
+  <!-- ============================== Login ============================== -->
+  <section id="view-login" class="login" hidden>
+    <form id="login-form" class="login__card">
+      <img src="icon.svg" alt="" class="login__logo">
+      <h1 class="fd-title fd-title--h3">Funk!</h1>
+      <label class="fd-form-label" for="login-user" data-i18n="login.user">Benutzer</label>
+      <input class="fd-input" id="login-user" autocomplete="username" required>
+      <label class="fd-form-label" for="login-pass" data-i18n="login.pass">Passwort</label>
+      <input class="fd-input" id="login-pass" type="password" autocomplete="current-password" required>
+      <div id="login-code-box" class="login__code" hidden>
+        <label class="fd-form-label" for="login-code" data-i18n="login.code">Code aus der App</label>
+        <input class="fd-input" id="login-code" autocomplete="one-time-code" inputmode="numeric" maxlength="20" autocapitalize="off" spellcheck="false">
+        <p class="field-hint" data-i18n="login.code.hint">Oder einer deiner Wiederherstellungscodes.</p>
+      </div>
+      <p id="login-error" class="login__error" hidden data-i18n="login.error">Anmeldung fehlgeschlagen.</p>
+      <button class="fd-button fd-button--emphasized" type="submit" data-i18n="login.submit">Anmelden</button>
+      <div id="login-oidc" class="login__oidc" hidden>
+        <span class="login__or" data-i18n="login.or">oder</span>
+        <a class="fd-button" id="login-oidc-btn" href="api/oidc/login"></a>
+      </div>
+    </form>
+    <form id="setup-form" class="login__card" hidden>
+      <img src="icon.svg" alt="" class="login__logo">
+      <h1 class="fd-title fd-title--h3">Funk!</h1>
+      <p class="field-hint" data-i18n="setup.intro">Willkommen! Noch gibt es kein Konto. Lege jetzt den ersten Administrator an – weitere Konten folgen später unter Einstellungen → Benutzer.</p>
+      <label class="fd-form-label" for="setup-user" data-i18n="login.user">Benutzer</label>
+      <input class="fd-input" id="setup-user" autocomplete="username" autocapitalize="off" spellcheck="false" required>
+      <label class="fd-form-label" for="setup-name" data-i18n="setup.name">Anzeigename</label>
+      <input class="fd-input" id="setup-name" autocomplete="name">
+      <label class="fd-form-label" for="setup-pass" data-i18n="login.pass">Passwort</label>
+      <input class="fd-input" id="setup-pass" type="password" autocomplete="new-password" minlength="12" required>
+      <label class="fd-form-label" for="setup-pass2" data-i18n="setup.pass2">Passwort wiederholen</label>
+      <input class="fd-input" id="setup-pass2" type="password" autocomplete="new-password" minlength="12" required>
+      <p class="field-hint" data-i18n="setup.hint">Mindestens 12 Zeichen. Den zweiten Faktor richtest du danach unter Mein Konto ein.</p>
+      <p id="setup-error" class="login__error" hidden></p>
+      <button class="fd-button fd-button--emphasized" type="submit" data-i18n="setup.submit">Konto anlegen</button>
+    </form>
+  </section>
+
+  <!-- ============================== App ============================== -->
+  <section id="view-app" class="app" hidden>
+    <header class="fd-shellbar">
+      <div class="fd-shellbar__group fd-shellbar__group--product">
+        <a id="home" class="shell-home" href="#/" title="Zur Startansicht" data-i18n-title="pg.zur-startansicht">
+          <img src="icon.svg" alt="" class="shell-logo">
+          <span class="fd-shellbar__title">Funk!</span>
+        </a>
+      </div>
+      <div class="fd-shellbar__group shell-search">
+        <input id="fk-q" class="fd-input" type="search" placeholder="Topic oder Inhalt suchen …" autocomplete="off" spellcheck="false" data-i18n-placeholder="pg.topic-oder-inhalt-suchen">
+      </div>
+      <div class="fd-shellbar__group fd-shellbar__group--actions">
+        <span id="fk-live" class="fk-live not-mobile" title="Verbindung und Nachrichten je Sekunde" data-i18n-title="pg.verbindung-und-nachrichten-je"><span class="fk-pulse"></span><span id="fk-live-text">…</span></span>
+        <button id="btn-theme" class="fd-button fd-shellbar__button not-mobile" type="button" aria-label="Theme">&#9680;</button>
+        <nav class="er-nav fk-nav" aria-label="Seiten" data-i18n-aria="pg.seiten">
+          <a class="fd-button fd-shellbar__button" href="#/" data-page="topics" title="Topics"><span class="shell-label">Topics</span><svg class="shell-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h5M5 5v14M5 12h7M5 19h9M15 10.500h4M17 12.500h2"/></svg></a>
+          <a class="fd-button fd-shellbar__button" href="#/geraete" data-page="devices" title="Geräte" data-i18n-title="pg.geräte"><span class="shell-label" data-i18n="pg.geräte">Geräte</span><svg class="shell-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 4.500h6v6h-6zM13.500 4.500h6v6h-6zM4.500 13.500h6v6h-6zM13.500 13.500h6v6h-6z"/></svg><span id="fk-findings" class="inbox-badge" hidden></span></a>
+          <a class="fd-button fd-shellbar__button" href="#/live" data-page="live" title="Live und Verlauf" data-i18n-title="pg.live-und-verlauf"><span class="shell-label">Live</span><svg class="shell-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h3.500l2.500-6 4 12 2.500-6H21"/></svg></a>
+        </nav>
+        <button id="btn-ask" class="fd-button fd-shellbar__button" type="button" title="Frag Funk! (KI)" hidden data-i18n-title="pg.frag-funk-ki"><span class="shell-label" data-i18n="pg.fragen">Fragen</span><svg class="shell-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 5.500h15v10h-8l-4.500 3.500v-3.500H4.500zM10 9.200a2 2 0 1 1 2.800 1.800c-.6.300-.8.700-.8 1.300M12 13.700v.1"/></svg></button>
+        <button id="btn-send" class="fd-button fd-shellbar__button" type="button" title="Nachricht senden" hidden data-i18n-title="pg.nachricht-senden"><span class="shell-label" data-i18n="pg.senden">Senden</span><svg class="shell-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-7.500-5 15-3.500-6zM11.500 13.500l8.500-9"/></svg></button>
+        <button id="btn-update" class="fd-button fd-shellbar__button upd-btn" type="button" hidden></button>
+        <a id="btn-settings" class="fd-button fd-shellbar__button" href="#/einstellungen/allgemein" aria-label="Einstellungen" data-i18n-title="set.title" data-i18n-aria="pg.einstellungen">&#9881;</a>
+        <button id="btn-logout" class="fd-button fd-shellbar__button not-mobile" type="button" data-i18n="app.logout">Abmelden</button>
+      </div>
+    </header>
+
+    <!-- ============================== A: Topics ============================== -->
+    <div id="pg-topics" class="fk-page" hidden>
+      <div class="toolbar">
+        <div id="fk-chips" class="chips" role="group" aria-label="Broker"></div>
+        <label class="toolbar__check"><input type="checkbox" id="fk-retonly"> <span data-i18n="pg.nur-retained">nur Retained</span></label>
+        <label class="toolbar__check"><input type="checkbox" id="fk-sys"> <span data-i18n="pg.sys-zeigen">$SYS zeigen</span></label>
+        <span id="fk-status" class="toolbar__status"></span>
+      </div>
+      <div class="layout fk-layout">
+        <aside id="fk-tree-panel" class="tree-panel fk-tree-panel">
+          <div class="tree-tools">
+            <span class="fk-favhead" data-i18n="pg.merkliste">★ Merkliste</span>
+            <button id="fk-expand" class="fd-button fd-button--transparent tree-tool" type="button" title="Alle aufklappen" data-i18n-title="pg.alle-aufklappen">&#8862;</button>
+            <button id="fk-collapse" class="fd-button fd-button--transparent tree-tool" type="button" title="Alle zuklappen" data-i18n-title="pg.alle-zuklappen">&#8863;</button>
+          </div>
+          <div id="fk-favs" class="fk-favs"></div>
+          <div id="fk-tree" class="tree" role="tree"></div>
+          <p id="fk-tree-empty" class="set-hint fk-empty" hidden></p>
+        </aside>
+        <div class="splitter splitter--col" id="split-tree" role="separator" aria-orientation="vertical" title="Ziehen ändert die Breite, Doppelklick setzt sie zurück" data-i18n-title="pg.ziehen-ändert-die-breite"></div>
+        <main id="fk-msg" class="fk-msg">
+          <div class="fk-none">
+            <img src="icon.svg" alt="" class="fk-none__logo">
+            <p data-i18n="pg.links-ein-topic-wählen">Links ein Topic wählen.</p>
+            <p class="set-hint" data-i18n-html="pg.tipp-springt-in-die">Tipp: <kbd>/</kbd> springt in die Suche. Ein ★ legt ein Topic auf die Merkliste.</p>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <!-- ============================== B: Geräte ============================== -->
+    <div id="pg-devices" class="fk-page" hidden>
+      <div class="toolbar">
+        <div id="dv-chips" class="chips" role="group" aria-label="Auswahl" data-i18n-aria="pg.auswahl">
+          <button type="button" class="chip is-active" data-f="" data-i18n="pg.alle-geräte">Alle Geräte</button>
+          <button type="button" class="chip" data-f="problem"><span data-i18n="pg.auffällig">⚠ Auffällig</span> <span id="dv-n-problem" class="fk-pill fk-pill--warn"></span></button>
+          <button type="button" class="chip" data-f="zigbee">Zigbee</button>
+          <button type="button" class="chip" data-f="frigate" data-i18n="pg.kameras">Kameras</button>
+          <button type="button" class="chip" data-f="other" data-i18n="pg.sonstige">Sonstige</button>
+        </div>
+        <label class="toolbar__check"><span data-i18n="pg.gruppieren-nach">Gruppieren nach</span>
+          <select id="dv-group" class="fd-input fk-small-select"><option value="state" data-i18n="pg.zustand">Zustand</option><option value="source" data-i18n="pg.quelle">Quelle</option><option value="broker">Broker</option></select></label>
+        <span id="dv-status" class="toolbar__status"></span>
+      </div>
+      <div class="fk-devwrap">
+        <div id="dv-summary" class="fk-summary"></div>
+        <div id="dv-list"></div>
+      </div>
+    </div>
+
+    <!-- ============================== C: Live ============================== -->
+    <div id="pg-live" class="fk-page" hidden>
+      <div class="toolbar">
+        <button id="lv-pause" class="fd-button" type="button" data-i18n="pg.anhalten">⏸ Anhalten</button>
+        <input id="lv-filter" class="fd-input fk-filter" placeholder="Filter, z. B. zigbee2mqtt/#  oder  -frigate/+/stats" autocomplete="off" spellcheck="false" data-i18n-placeholder="pg.filter-z-b-zigbee2mqtt">
+        <div class="chips" role="group">
+          <button type="button" class="chip" id="lv-changes" title="Nur Nachrichten, deren Inhalt sich geändert hat" data-i18n="pg.nur-änderungen" data-i18n-title="pg.nur-nachrichten-deren-inhalt">nur Änderungen</button>
+          <button type="button" class="chip" id="lv-retained" title="Auch Retained-Nachrichten zeigen" data-i18n="pg.mit-retained" data-i18n-title="pg.auch-retained-nachrichten-zeigen">mit Retained</button>
+        </div>
+        <span class="fk-timebox">
+          <label for="lv-at" data-i18n="pg.zeitpunkt">Zeitpunkt</label>
+          <input id="lv-at" type="datetime-local" class="fd-input fk-small-input" step="1">
+          <select id="lv-span" class="fd-input fk-small-select" title="Wie weit davor und danach" data-i18n-title="pg.wie-weit-davor-und">
+            <option value="60">± 1 min</option><option value="300" selected>± 5 min</option><option value="1800">± 30 min</option><option value="7200">± 2 h</option>
+          </select>
+          <button id="lv-go" class="fd-button" type="button" data-i18n="pg.zurückspulen">Zurückspulen</button>
+          <button id="lv-now" class="fd-button fd-button--transparent" type="button" hidden data-i18n="pg.zurück-zu-live">Zurück zu live</button>
+        </span>
+      </div>
+      <div class="layout fk-layout">
+        <div class="fk-stream" id="lv-scroll">
+          <table class="fk-table">
+            <thead><tr><th class="fk-c-time" data-i18n="pg.zeit">Zeit</th><th class="fk-c-topic">Topic</th><th data-i18n="pg.inhalt">Inhalt</th><th class="fk-c-flag"></th></tr></thead>
+            <tbody id="lv-rows"></tbody>
+          </table>
+          <p id="lv-empty" class="set-hint fk-empty" hidden></p>
+        </div>
+        <div class="splitter splitter--col" id="split-side" role="separator" aria-orientation="vertical" title="Ziehen ändert die Breite, Doppelklick setzt sie zurück" data-i18n-title="pg.ziehen-ändert-die-breite"></div>
+        <aside id="lv-side" class="fk-side">
+          <div class="fk-rate-head"><span data-i18n="pg.nachrichten-je-minute-letzte">Nachrichten je Minute, letzte Stunde</span><span id="lv-rate-now"></span></div>
+          <div id="lv-rate" class="fk-rate"></div>
+          <div id="lv-detail"><p class="set-hint" data-i18n="pg.eine-zeile-anklicken-hier">Eine Zeile anklicken: hier steht dann die ganze Nachricht und was kurz davor und danach kam.</p></div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- ============================== Einstellungen ============================== -->
+    <div id="settings" class="settings" hidden>
+      <nav class="settings-nav" aria-label="Einstellungen" data-i18n-aria="pg.einstellungen">
+        <a href="#/" class="settings-back" data-i18n="pg.zurück">← Zurück</a>
+        <h2 class="fd-title fd-title--h4" data-i18n="set.title">Einstellungen</h2>
+        <a class="set-link" href="#/einstellungen/allgemein" data-pane="general" data-i18n="set.general">Allgemein</a>
+        <a class="set-link" href="#/einstellungen/konto" data-pane="account" data-i18n="set.account">Mein Konto</a>
+        <a class="set-link admin-only" href="#/einstellungen/broker" data-pane="brokers">Broker</a>
+        <a class="set-link admin-only" href="#/einstellungen/aufbewahrung" data-pane="retention" data-i18n="pg.aufbewahrung">Aufbewahrung</a>
+        <a class="set-link admin-only" href="#/einstellungen/waechter" data-pane="watch" data-i18n="pg.wächter">Wächter</a>
+        <a class="set-link admin-only" href="#/einstellungen/benutzer" data-pane="users" data-i18n="set.users">Benutzer</a>
+        <a class="set-link admin-only" href="#/einstellungen/ki" data-pane="ai" data-i18n="set.ai">KI</a>
+        <a class="set-link admin-only" href="#/einstellungen/verbindungen" data-pane="connections" data-i18n="set.connections">Verbindungen</a>
+        <a class="set-link admin-only" href="#/einstellungen/sicherheit" data-pane="security" data-i18n="set.security">Sicherheit</a>
+        <a class="set-link admin-only" href="#/einstellungen/system" data-pane="system" data-i18n="set.system">System</a>
+        <a class="set-link" href="#/einstellungen/ueber" data-pane="about" data-i18n="set.about">Über</a>
+      </nav>
+      <div class="settings-body">
+
+        <!-- ---------------------------------------------------------------- Allgemein -->
+        <section class="set-pane" data-pane="general">
+          <h3 class="fd-title fd-title--h4" data-i18n="set.general">Allgemein</h3>
+          <div class="card">
+            <div class="set-row">
+              <label class="fd-form-label" for="acc-lang" data-i18n="acc.lang">Sprache</label>
+              <div class="set-field">
+                <select id="acc-lang" class="fd-input set-select">
+                  <option value="de">Deutsch</option>
+                  <option value="en">English</option>
+                  <option value="fr">Français</option>
+                  <option value="it">Italiano</option>
+                </select>
+              </div>
+              <p class="set-hint" data-i18n="acc.lang.hint">Gilt für dieses Konto auf allen Geräten.</p>
+            </div>
+            <div class="set-row">
+              <label class="fd-form-label" for="set-theme" data-i18n="gen.theme">Farbschema</label>
+              <div class="set-field">
+                <select id="set-theme" class="fd-input set-select">
+                  <option value="system" data-i18n="gen.theme.system">Auto (wie das System)</option>
+                  <option value="light" data-i18n="gen.theme.light">Hell</option>
+                  <option value="dark" data-i18n="gen.theme.dark">Dunkel</option>
+                </select>
+              </div>
+              <p class="set-hint" data-i18n="gen.theme.hint">Gilt für diesen Browser. Der Knopf oben in der Leiste schaltet ebenfalls um.</p>
+            </div>
+            <div class="set-row">
+              <label class="fd-form-label" for="gen-start" data-i18n="pg.startansicht">Startansicht</label>
+              <div class="set-field">
+                <select id="gen-start" class="fd-input set-select">
+                  <option value="topics" data-i18n="pg.topics-baum-und-nachricht">Topics (Baum und Nachricht)</option>
+                  <option value="devices" data-i18n="pg.geräte">Geräte</option>
+                  <option value="live">Live</option>
+                </select>
+              </div>
+              <p class="set-hint" data-i18n="pg.gilt-für-diesen-browser">Gilt für diesen Browser. Am iPhone startet Funk! sonst mit den Geräten.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ---------------------------------------------------------------- Mein Konto -->
+        <section class="set-pane" data-pane="account" hidden>
+          <h3 class="fd-title fd-title--h4" data-i18n="set.account">Mein Konto</h3>
+          <p id="acc-who" class="set-intro"></p>
+          <p class="only-mobile-block"><button id="acc-logout" class="fd-button" type="button" data-i18n="app.logout">Abmelden</button></p>
+          <div class="card">
+            <h4 class="fd-title fd-title--h5 set-subtitle" data-i18n="acc.pw">Passwort</h4>
+            <form id="pw-form">
+              <div class="set-row">
+                <label class="fd-form-label" for="pw-old" data-i18n="acc.old">Aktuelles Passwort</label>
+                <div class="set-field"><input class="fd-input set-wide" id="pw-old" type="password" autocomplete="current-password" required></div>
+              </div>
+              <div class="set-row">
+                <label class="fd-form-label" for="pw-new" data-i18n="acc.new">Neues Passwort</label>
+                <div class="set-field"><input class="fd-input set-wide" id="pw-new" type="password" autocomplete="new-password" minlength="12" required></div>
+                <p class="set-hint" data-i18n="acc.new.hint">Mindestens zwölf Zeichen. Andere Geräte werden danach abgemeldet.</p>
+              </div>
+              <div class="set-actions">
+                <button class="fd-button fd-button--emphasized" type="submit" data-i18n="acc.change">Passwort ändern</button>
+                <span id="pw-msg" class="form-msg"></span>
+              </div>
+            </form>
+
+            <div id="mfa-card" class="set-sub mfa-card">
+              <h4 class="fd-title fd-title--h5 set-subtitle" data-i18n="mfa.title">Zweiter Faktor</h4>
+              <p id="mfa-state" class="set-intro"></p>
+              <form id="mfa-start" hidden>
+                <div class="set-row">
+                  <label class="fd-form-label" for="mfa-pass" data-i18n="acc.old">Aktuelles Passwort</label>
+                  <div class="set-field"><input class="fd-input set-wide" id="mfa-pass" type="password" autocomplete="current-password" required></div>
+                </div>
+                <div class="set-actions">
+                  <button class="fd-button fd-button--emphasized" type="submit" data-i18n="mfa.setup">Einrichten</button>
+                  <span id="mfa-msg-start" class="form-msg"></span>
+                </div>
+              </form>
+              <div id="mfa-setup" hidden>
+                <p class="set-intro" data-i18n="mfa.scan">Scanne den Code mit einer Authenticator-App (zum Beispiel Bitwarden, 2FAS, Aegis oder Google Authenticator) und gib dann die sechs Ziffern ein, die sie anzeigt.</p>
+                <div class="mfa-qr"><img id="mfa-qr" alt="QR-Code"></div>
+                <p class="field-hint"><span data-i18n="mfa.manual">Oder von Hand eingeben:</span> <code id="mfa-secret" class="mfa-secret"></code></p>
+                <form id="mfa-confirm">
+                  <div class="set-row">
+                    <label class="fd-form-label" for="mfa-code" data-i18n="login.code">Code aus der App</label>
+                    <div class="set-field"><input class="fd-input set-num" id="mfa-code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required></div>
+                  </div>
+                  <div class="set-actions">
+                    <button class="fd-button fd-button--emphasized" type="submit" data-i18n="mfa.confirm">Einschalten</button>
+                    <button id="mfa-abort" class="fd-button fd-button--transparent" type="button" data-i18n="btn.cancel">Abbrechen</button>
+                    <span id="mfa-msg-confirm" class="form-msg"></span>
+                  </div>
+                </form>
+              </div>
+              <div id="mfa-codes" hidden>
+                <p class="set-intro" data-i18n="mfa.codes.hint">Deine Wiederherstellungscodes. Mit jedem kommst du einmal hinein, falls das Telefon weg ist. Lege sie jetzt sicher ab, zum Beispiel im Passwortmanager. Funk! zeigt sie nicht noch einmal.</p>
+                <pre id="mfa-code-list" class="mfa-code-list"></pre>
+                <div class="set-actions">
+                  <button id="mfa-copy" class="fd-button" type="button" data-i18n="mfa.copy">Kopieren</button>
+                  <button id="mfa-done" class="fd-button fd-button--emphasized" type="button" data-i18n="mfa.done">Ich habe sie gesichert</button>
+                </div>
+              </div>
+              <div id="mfa-on" hidden>
+                <form id="mfa-renew">
+                  <div class="set-row">
+                    <label class="fd-form-label" for="mfa-renew-code" data-i18n="login.code">Code aus der App</label>
+                    <div class="set-field"><input class="fd-input set-num" id="mfa-renew-code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required></div>
+                  </div>
+                  <div class="set-actions">
+                    <button class="fd-button" type="submit" data-i18n="mfa.renew">Neue Wiederherstellungscodes</button>
+                    <span id="mfa-msg-renew" class="form-msg"></span>
+                  </div>
+                </form>
+                <details class="mfa-disable">
+                  <summary data-i18n="mfa.off">Zweiten Faktor ausschalten</summary>
+                  <form id="mfa-off-form">
+                    <div class="set-row">
+                      <label class="fd-form-label" for="mfa-off-pass" data-i18n="acc.old">Aktuelles Passwort</label>
+                      <div class="set-field"><input class="fd-input set-wide" id="mfa-off-pass" type="password" autocomplete="current-password" required></div>
+                    </div>
+                    <div class="set-row">
+                      <label class="fd-form-label" for="mfa-off-code" data-i18n="mfa.code.or">Code oder Wiederherstellungscode</label>
+                      <div class="set-field"><input class="fd-input set-wide" id="mfa-off-code" autocomplete="one-time-code" maxlength="20" required></div>
+                    </div>
+                    <div class="set-actions">
+                      <button class="fd-button fd-button--negative" type="submit" data-i18n="mfa.off.btn">Ausschalten</button>
+                      <span id="mfa-msg-off" class="form-msg"></span>
+                    </div>
+                  </form>
+                </details>
+              </div>
+            </div>
+
+            <div class="set-sub">
+              <div class="pane-head">
+                <h4 class="fd-title fd-title--h5 set-subtitle" data-i18n="ses.title">Angemeldete Geräte</h4>
+                <button id="ses-others" class="fd-button" type="button" data-i18n="ses.others">Alle anderen abmelden</button>
+              </div>
+              <table class="fd-table ses-table">
+                <tbody id="ses-rows" class="fd-table__body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ---------------------------------------------------------------- Broker -->
+        <section class="set-pane" data-pane="brokers" hidden>
+          <div class="pane-head">
+            <h3 class="fd-title fd-title--h4">Broker</h3>
+            <button id="br-new" class="fd-button fd-button--emphasized" type="button" data-i18n="pg.neuer-broker">Neuer Broker</button>
+          </div>
+          <p class="set-intro" data-i18n="pg.funk-hört-bei-jedem">Funk! hört bei jedem eingeschalteten Broker alles mit, was der Zugang lesen darf. Wer welchen Broker sehen oder dorthin senden darf, steht bei den Benutzern. Ein eigener MQTT-Benutzer für Funk! ist am saubersten.</p>
+          <div id="br-list" class="fk-brlist"></div>
+          <form id="br-form" class="card" autocomplete="off" hidden>
+            <h4 id="br-form-title" class="fd-title fd-title--h5 set-subtitle"></h4>
+            <div class="set-row">
+              <label class="fd-form-label" for="br-name" data-i18n="pg.kurzname">Kurzname</label>
+              <div class="set-field"><input class="fd-input set-wide" id="br-name" pattern="[a-z0-9][a-z0-9_-]{0,31}" required placeholder="z. B. haus" data-i18n-placeholder="pg.z-b-haus"></div>
+              <p class="set-hint" data-i18n="pg.kleinbuchstaben-ziffern-und-steht">Kleinbuchstaben, Ziffern, - und _. Steht in Adressen und im MCP; lässt sich später nicht ändern.</p>
+            </div>
+            <div class="set-row">
+              <label class="fd-form-label" for="br-label" data-i18n="pg.anzeigename">Anzeigename</label>
+              <div class="set-field"><input class="fd-input set-wide" id="br-label" placeholder="z. B. Haus (Mosquitto)" data-i18n-placeholder="pg.z-b-haus-mosquitto"></div>
+            </div>
+            <div class="set-row">
+              <label class="fd-form-label" for="br-host" data-i18n="pg.adresse-und-port">Adresse und Port</label>
+              <div class="set-field inline"><input class="fd-input set-wide" id="br-host" required placeholder="mqtt.example.org oder 10.0.0.5" data-i18n-placeholder="pg.mqtt-example-org-oder"> <input class="fd-input set-num" id="br-port" type="number" min="1" max="65535" value="1883"></div>
+            </div>
+            <div class="set-row">
+              <label class="fd-form-label" for="br-user" data-i18n="pg.benutzer">Benutzer</label>
+              <div class="set-field"><input class="fd-input set-wide" id="br-user" autocomplete="off" data-bwignore="true" data-1p-ignore="true"></div>
+            </div>
+            <div class="set-row">
+              <label class="fd-form-label" for="br-pass" data-i18n="pg.passwort">Passwort</label>
+              <div class="set-field inline"><input class="fd-input set-wide masked" id="br-pass" type="text" autocomplete="off" data-bwignore="true" data-1p-ignore="true" data-lpignore="true" data-form-type="other">
+                <button id="br-clearpass" class="fd-button fd-button--transparent" type="button" data-i18n="pg.entfernen">Entfernen</button></div>
+            </div>
+            <div class="set-row set-row--check">
+              <label class="fd-form-label" for="br-tls" data-i18n="pg.verschlüsselt-tls">Verschlüsselt (TLS)</label>
+              <div class="set-field"><input type="checkbox" id="br-tls"> <label class="check fk-inline-check"><input type="checkbox" id="br-insecure"> <span data-i18n="pg.eigenes-zertifikat-zulassen">eigenes Zertifikat zulassen</span></label></div>
+              <p class="set-hint" data-i18n="pg.üblich-ist-port-8883">Üblich ist Port 8883. Ohne TLS gehen Passwort und Nachrichten lesbar durchs Netz – im eigenen LAN meist hinnehmbar.</p>
+            </div>
+            <div class="set-row">
+              <label class="fd-form-label" for="br-subs" data-i18n="pg.mithören">Mithören</label>
+              <div class="set-field"><input class="fd-input set-wide" id="br-subs" value="#" spellcheck="false"></div>
+              <p class="set-hint" data-i18n-html="pg.topic-filter-mit-komma">Topic-Filter, mit Komma getrennt. <code>#</code> heißt alles.</p>
+            </div>
+            <div class="set-row set-row--check">
+              <label class="fd-form-label" for="br-sys" data-i18n="pg.broker-kennzahlen-sys">Broker-Kennzahlen ($SYS)</label>
+              <div class="set-field"><input type="checkbox" id="br-sys" checked></div>
+            </div>
+            <div class="set-row">
+              <label class="fd-form-label" for="br-color" data-i18n="pg.farbe">Farbe</label>
+              <div class="set-field"><input type="color" id="br-color" class="fk-color"></div>
+            </div>
+            <div class="set-row set-row--check">
+              <label class="fd-form-label" for="br-on" data-i18n="pg.eingeschaltet">Eingeschaltet</label>
+              <div class="set-field"><input type="checkbox" id="br-on" checked></div>
+            </div>
+            <div class="form-actions">
+              <span id="br-msg" class="form-msg"></span>
+              <button id="br-cancel" class="fd-button" type="button" data-i18n="btn.cancel">Abbrechen</button>
+              <button class="fd-button fd-button--emphasized" type="submit" data-i18n="btn.save">Speichern</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- ---------------------------------------------------------------- Aufbewahrung -->
+        <section class="set-pane" data-pane="retention" hidden>
+          <h3 class="fd-title fd-title--h4" data-i18n="pg.aufbewahrung">Aufbewahrung</h3>
+          <p class="set-intro" data-i18n="pg.was-funk-mitschreibt-und">Was Funk! mitschreibt und wie lange. Ältere Nachrichten werden alle sechs Stunden ausgedünnt, nicht auf einmal gelöscht.</p>
+          <form id="rt-form" class="card" autocomplete="off" data-autosave>
+            <div class="fk-tiers">
+              <div class="fk-tier"><b data-i18n="pg.alles-im-wortlaut">Alles im Wortlaut</b><span id="rt-t-raw" class="fk-pill fk-pill--info"></span><p data-i18n="pg.jede-nachricht-vollständig-für">Jede Nachricht vollständig – für „was kam um 03:25?“.</p></div>
+              <div class="fk-tier"><b data-i18n="pg.zahlen-als-verlauf">Zahlen als Verlauf</b><span id="rt-t-series" class="fk-pill fk-pill--info"></span><p data-i18n="pg.nur-zahlenwerte-temperatur-akku">Nur Zahlenwerte (Temperatur, Akku, Link …), als Mittelwerte – für Kurven.</p></div>
+              <div class="fk-tier"><b data-i18n="pg.letzter-stand">Letzter Stand</b><span class="fk-pill fk-pill--info" data-i18n="pg.für-immer">für immer</span><p data-i18n="pg.je-topic-die-letzte">Je Topic die letzte Nachricht und wann es zuletzt etwas sagte – für den Wächter.</p></div>
+            </div>
+            <div class="set-row">
+              <label class="fd-form-label" for="rt-raw" data-i18n="pg.wortlaut-behalten-tage">Wortlaut behalten (Tage)</label>
+              <div class="set-field"><input class="fd-input set-num" id="rt-raw" type="number" min="0" max="3650"></div>
+              <p class="set-hint" data-i18n="pg.0-heißt-nur-live">0 heißt: nur live, nichts im Wortlaut speichern.</p>
+            </div>
+            <div class="set-row">
+              <label class="fd-form-label" for="rt-series" data-i18n="pg.zahlenverlauf-behalten-tage">Zahlenverlauf behalten (Tage)</label>
+              <div class="set-field inline"><input class="fd-input set-num" id="rt-series" type="number" min="0" max="3650">
+                <span data-i18n="pg.verdichtet-auf">verdichtet auf</span>
+                <select id="rt-bucket" class="fd-input fk-small-select"><option value="60" data-i18n="pg.1-minute">1 Minute</option><option value="300" data-i18n="pg.5-minuten">5 Minuten</option><option value="900" data-i18n="pg.15-minuten">15 Minuten</option><option value="3600" data-i18n="pg.1-stunde">1 Stunde</option></select></div>
+            </div>
+            <div class="set-row">
+              <span class="fd-form-label" data-i18n="pg.speicherplatz">Speicherplatz</span>
+              <div class="set-field"><div id="rt-bar" class="fk-bar"></div><div id="rt-sizes" class="set-hint"></div></div>
+            </div>
+            <div class="set-status"><span id="rt-msg" class="form-msg" role="status"></span></div>
+          </form>
+          <div class="card">
+            <h4 class="fd-title fd-title--h5 set-subtitle" data-i18n="pg.ausnahmen">Ausnahmen</h4>
+            <p class="set-intro" data-i18n-html="pg.für-besonders-gesprächige-oder">Für besonders gesprächige oder besonders wichtige Topics. Muster wie bei MQTT: <code>+</code> eine Ebene, <code>#</code> alles darunter. Leer heißt „wie oben“, 0 heißt „gar nicht“. „nur Änderungen“ speichert eine Nachricht nicht noch einmal, wenn sie genauso aussieht wie die davor – gut für Statusmeldungen, schlecht für Taster (zweimal „single“ sind zwei Klicks). Die erste passende Zeile gilt.</p>
+            <table class="fk-table fk-rules">
+              <thead><tr><th data-i18n="pg.topic-muster">Topic-Muster</th><th data-i18n="pg.wortlaut-tage">Wortlaut (Tage)</th><th data-i18n="pg.zahlen-tage">Zahlen (Tage)</th><th title="Eine Nachricht, die genau so aussieht wie die davor, nicht noch einmal im Wortlaut speichern" data-i18n="pg.nur-änderungen" data-i18n-title="pg.eine-nachricht-die-genau">nur Änderungen</th><th></th></tr></thead>
+              <tbody id="rt-rows"></tbody>
+            </table>
+            <div class="set-actions">
+              <button id="rt-add" class="fd-button" type="button" data-i18n="pg.ausnahme-hinzufügen">Ausnahme hinzufügen</button>
+              <button id="rt-save" class="fd-button fd-button--emphasized" type="button" data-i18n="pg.ausnahmen-speichern">Ausnahmen speichern</button>
+              <span id="rt-ex-msg" class="form-msg" role="status"></span>
+            </div>
+            <div class="set-sub">
+              <h4 class="fd-title fd-title--h5 set-subtitle" data-i18n="pg.die-gesprächigsten-topics-24">Die gesprächigsten Topics (24 h)</h4>
+              <div id="rt-busy" class="set-hint" data-i18n="pg.wird-gezählt">wird gezählt …</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ---------------------------------------------------------------- Wächter -->
+        <section class="set-pane" data-pane="watch" hidden>
+          <h3 class="fd-title fd-title--h4" data-i18n="pg.wächter">Wächter</h3>
+          <p class="set-intro" data-i18n-html="pg.der-wächter-sieht-jede">Der Wächter sieht jede Minute nach allen Geräten: offline, Akku schwach oder ungewöhnlich lange still. Was er findet, steht unter <a class="fd-link" href="#/geraete">Geräte</a> oben bei „Auffällig“.</p>
+          <form id="wa-form" class="card" autocomplete="off" data-autosave>
+            <div class="set-row set-row--check">
+              <label class="fd-form-label" for="wa-on" data-i18n="pg.wächter-einschalten">Wächter einschalten</label>
+              <div class="set-field"><input type="checkbox" id="wa-on"></div>
+            </div>
+            <div class="set-row" data-needs="wa-on">
+              <label class="fd-form-label" for="wa-battery" data-i18n="pg.akku-schwach-unter">Akku schwach unter (%)</label>
+              <div class="set-field"><input class="fd-input set-num" id="wa-battery" type="number" min="1" max="100"></div>
+            </div>
+            <div class="set-row" data-needs="wa-on">
+              <label class="fd-form-label" for="wa-factor" data-i18n="pg.still-wenn-länger-ruhig">Still, wenn länger ruhig als</label>
+              <div class="set-field inline"><input class="fd-input set-num" id="wa-factor" type="number" min="1.5" max="50" step="0.5"> <span data-i18n="pg.der-übliche-abstand-mindestens">× der übliche Abstand, mindestens</span> <input class="fd-input set-num" id="wa-min" type="number" min="1" max="10080"> <span>min</span></div>
+              <p class="set-hint"><span data-i18n="pg.gilt-nur-für-geräte">Gilt nur für Geräte, die regelmäßig senden (mindestens alle</span> <input class="fd-input fk-tiny" id="wa-regular" type="number" min="1" max="168"> <span data-i18n="pg.stunden-taster-und-bewegungsmelder">Stunden). Taster und Bewegungsmelder melden sich nur, wenn etwas passiert – die bleiben außen vor.</span></p>
+            </div>
+            <div class="set-row set-row--check" data-needs="wa-on">
+              <label class="fd-form-label" for="wa-notify" data-i18n="pg.per-ntfy-melden">Per ntfy melden</label>
+              <div class="set-field"><input type="checkbox" id="wa-notify"></div>
+              <p class="set-hint"><span data-i18n="pg.neue-auffälligkeiten-und-wenn">Neue Auffälligkeiten und wenn sie vorbei sind, an die ntfy-Adresse aus</span> <a class="fd-link" href="#/einstellungen/sicherheit" data-i18n="pg.sicherheit">Sicherheit</a>. <span id="wa-ntfy"></span></p>
+            </div>
+            <div class="set-status"><span id="wa-msg" class="form-msg" role="status"></span></div>
+          </form>
+          <div class="card">
+            <h4 class="fd-title fd-title--h5 set-subtitle" data-i18n="pg.nicht-beachten">Nicht beachten</h4>
+            <p class="set-intro" data-i18n="pg.geräte-die-der-wächter">Geräte, die der Wächter in Ruhe lässt. Aufnehmen geht über das Menü an der Gerätekachel.</p>
+            <div id="wa-ignored" class="set-hint" data-i18n="pg.keine">keine</div>
+          </div>
+        </section>
+
+        <!-- ---------------------------------------------------------------- Benutzer -->
+        <section class="set-pane" data-pane="users" hidden>
+          <div class="pane-head">
+            <h3 class="fd-title fd-title--h4" data-i18n="set.users">Benutzer</h3>
+            <button id="usr-new" class="fd-button fd-button--emphasized" type="button" data-i18n="usr.new">Neuer Benutzer</button>
+          </div>
+          <table class="fd-table card">
+            <thead class="fd-table__header"><tr class="fd-table__row">
+              <th class="fd-table__cell" data-i18n="usr.name">Benutzer</th>
+              <th class="fd-table__cell" data-i18n="usr.role">Rolle</th>
+              <th class="fd-table__cell" data-i18n="usr.areas">Broker</th>
+              <th class="fd-table__cell" data-i18n="usr.mfa">Zweiter Faktor</th>
+              <th class="fd-table__cell"></th>
+            </tr></thead>
+            <tbody id="usr-rows" class="fd-table__body"></tbody>
+          </table>
+          <form id="usr-form" class="card usr-form" hidden>
+            <h4 id="usr-form-title" class="fd-title fd-title--h5 set-subtitle"></h4>
+            <div class="set-row">
+              <label class="fd-form-label" for="usr-name" data-i18n="usr.name">Benutzer</label>
+              <div class="set-field"><input class="fd-input set-wide" id="usr-name" autocomplete="off" pattern="[a-z0-9][a-z0-9._-]{0,31}" required></div>
+            </div>
+            <div class="set-row">
+              <label class="fd-form-label" for="usr-display" data-i18n="usr.display">Anzeigename</label>
+              <div class="set-field"><input class="fd-input set-wide" id="usr-display" autocomplete="off"></div>
+            </div>
+            <div class="set-row">
+              <label class="fd-form-label" for="usr-pass" data-i18n="usr.pass">Passwort</label>
+              <div class="set-field"><input class="fd-input set-wide" id="usr-pass" type="password" autocomplete="new-password" minlength="12"></div>
+            </div>
+            <div class="set-row set-row--check">
+              <label class="fd-form-label" for="usr-admin" data-i18n="usr.admin">Administrator</label>
+              <div class="set-field"><input type="checkbox" id="usr-admin"></div>
+            </div>
+            <div class="set-row">
+              <span class="fd-form-label" data-i18n="usr.areas">Broker</span>
+              <div id="usr-areas" class="set-field area-perms"></div>
+              <p class="set-hint" data-i18n="pg.lesen-senden-erlaubt-auch">„lesen + senden“ erlaubt auch das Senden von Nachrichten und das Löschen von Retained-Nachrichten.</p>
+            </div>
+            <div class="set-row set-row--check usr-existing">
+              <label class="fd-form-label" for="usr-signout" data-i18n="usr.signout">Auf allen Geräten abmelden</label>
+              <div class="set-field"><input type="checkbox" id="usr-signout"></div>
+            </div>
+            <div class="set-row set-row--check usr-mfa-reset">
+              <label class="fd-form-label" for="usr-reset-totp" data-i18n="usr.resettotp.label">Zweiten Faktor zurücksetzen</label>
+              <div class="set-field"><input type="checkbox" id="usr-reset-totp"></div>
+              <p class="set-hint" data-i18n="usr.resettotp.hint">Wenn das Telefon verloren ist. Das Konto richtet ihn danach neu ein.</p>
+            </div>
+            <div class="form-actions">
+              <span id="usr-msg" class="form-msg"></span>
+              <button id="usr-cancel" class="fd-button" type="button" data-i18n="btn.cancel">Abbrechen</button>
+              <button class="fd-button fd-button--emphasized" type="submit" data-i18n="btn.save">Speichern</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- ---------------------------------------------------------------- KI -->
+        <section class="set-pane" data-pane="ai" hidden>
+          <h3 class="fd-title fd-title--h4" data-i18n="set.ai">KI</h3>
+          <p class="set-intro" data-i18n-html="pg.beantwortet-fragen-in-normaler">Beantwortet Fragen in normaler Sprache („Was war heute um 03:25?“, „Welche Geräte haben wenig Akku?“) und erklärt einzelne Nachrichten. Dafür gehen die Gerätewerte und, bei einer Frage nach einem Zeitpunkt, die Nachrichten rund um diesen Zeitpunkt an den gewählten Anbieter; mit Ollama bleibt alles im Haus.
+            Den Zugang für KI-Assistenten (MCP) findest du unter <a class="fd-link" href="#/einstellungen/verbindungen" data-i18n="set.connections">Verbindungen</a>.</p>
+          <form id="ki-form" class="card" autocomplete="off" data-autosave>
+            <div class="set-row">
+              <label class="fd-form-label" for="ki-on" data-i18n="pg.ki-benutzen">KI benutzen</label>
+              <div class="set-field"><input type="checkbox" id="ki-on"></div>
+            </div>
+            <div class="set-row" data-needs="ki-on">
+              <label class="fd-form-label" for="ki-provider" data-i18n="pg.anbieter">Anbieter</label>
+              <div class="set-field"><select id="ki-provider" class="fd-input set-select">
+                <option value="anthropic">Claude (Anthropic)</option>
+                <option value="ollama">Ollama</option>
+                <option value="openai" data-i18n="pg.openai-kompatibel">OpenAI-kompatibel</option>
+              </select></div>
+            </div>
+            <div class="set-row" data-needs="ki-on">
+              <label class="fd-form-label" for="ki-url" data-i18n="pg.adresse">Adresse</label>
+              <div class="set-field"><input class="fd-input set-wide" id="ki-url" placeholder="nur für Ollama / OpenAI-kompatibel" data-i18n-placeholder="pg.nur-für-ollama-openai"></div>
+            </div>
+            <div class="set-row" data-needs="ki-on">
+              <label class="fd-form-label" for="ki-model" data-i18n="pg.modell">Modell</label>
+              <div class="set-field"><input class="fd-input set-wide" id="ki-model"></div>
+            </div>
+            <div class="set-row" data-needs="ki-on">
+              <label class="fd-form-label" for="ki-key" data-i18n="pg.api-schlüssel">API-Schlüssel</label>
+              <div class="set-field"><input class="fd-input set-wide" id="ki-key" type="password" autocomplete="new-password" data-bwignore="true"></div>
+            </div>
+            <div class="set-row" data-needs="ki-on">
+              <label class="fd-form-label" for="ki-limit" data-i18n="pg.monatsgrenze-us">Monatsgrenze (US-$)</label>
+              <div class="set-field"><input class="fd-input set-num" id="ki-limit" type="number" min="0" step="1"> <span id="ki-usage" class="set-hint"></span></div>
+            </div>
+            <div class="set-actions">
+              <span id="ki-msg" class="form-msg" role="status"></span>
+              <button class="fd-button" type="button" id="ki-test" data-nosave data-i18n="pg.ki-prüfen">KI prüfen</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- ---------------------------------------------------------------- Verbindungen -->
+        <section class="set-pane" data-pane="connections" hidden>
+          <h3 class="fd-title fd-title--h4" data-i18n="set.connections">Verbindungen</h3>
+          <p class="set-intro" data-i18n="api.intro">Alles, was die Oberfläche kann, geht auch per REST-API unter /api/, für Skripte, Kurzbefehle oder Home Assistant.</p>
+          <div class="card">
+            <h4 class="fd-title fd-title--h5 set-subtitle" data-i18n="api.keys">API-Schlüssel</h4>
+            <p class="set-intro" data-i18n="api.keys.hint">Jedes Programm bekommt seinen eigenen Schlüssel, dann lässt sich einer allein widerrufen. „Lesen und schreiben“ öffnet alles wie ein Administrator, „Nur lesen“ zeigt alle Bereiche, ändert aber nichts.</p>
+            <table class="fd-table api-keys">
+              <thead class="fd-table__header"><tr class="fd-table__row">
+                <th class="fd-table__cell" data-i18n="api.col.name">Name</th>
+                <th class="fd-table__cell" data-i18n="api.col.right">Recht</th>
+                <th class="fd-table__cell" data-i18n="api.col.made">Angelegt</th>
+                <th class="fd-table__cell" data-i18n="api.col.last">Zuletzt benutzt</th>
+                <th class="fd-table__cell"></th>
+              </tr></thead>
+              <tbody id="api-rows" class="fd-table__body"></tbody>
+            </table>
+            <p id="api-none" class="field-hint" hidden data-i18n="api.none2">Noch kein Schlüssel. Die API geht dann nur mit angemeldetem Browser.</p>
+            <div class="inline api-new">
+              <input id="api-name" class="fd-input" maxlength="60" autocomplete="off" data-i18n-placeholder="api.name.ph" placeholder="Name, z. B. Claude oder Home Assistant">
+              <select id="api-right" class="fd-input">
+                <option value="write" data-i18n="api.right.write">Lesen und schreiben</option>
+                <option value="read" data-i18n="api.right.read">Nur lesen</option>
+              </select>
+              <button id="api-add" class="fd-button fd-button--emphasized" type="button" data-i18n="api.add">Schlüssel anlegen</button>
+            </div>
+            <div id="api-fresh" class="api-fresh" hidden>
+              <p class="field-hint" data-i18n="api.fresh">Das ist der neue Schlüssel. Jetzt kopieren – er wird nur einmal gezeigt.</p>
+              <div class="inline api-key-row">
+                <input class="fd-input api-key" id="api-key" type="text" readonly autocomplete="off" spellcheck="false" data-bwignore="true" data-1p-ignore="true" data-lpignore="true" data-form-type="other">
+                <button id="api-copy" class="fd-button" type="button" data-i18n="api.copy">Kopieren</button>
+              </div>
+              <pre class="api-example"><code id="api-example"></code></pre>
+            </div>
+            <p id="api-msg" class="form-msg"></p>
+
+            <form id="mcp-form" class="set-sub" autocomplete="off" data-autosave>
+              <h4 class="fd-title fd-title--h5 set-subtitle" data-i18n="pg.zugang-für-ki-assistenten">Zugang für KI-Assistenten (MCP)</h4>
+              <p class="set-intro" data-i18n="pg.über-diesen-zugang-kann">Über diesen Zugang kann ein KI-Assistent wie Claude in Funk! nachsehen: Geräte und Auffälligkeiten, Topics, gespeicherte Nachrichten rund um einen Zeitpunkt, Zahlenverläufe. Mit einem Schlüssel „Lesen und schreiben“ darf er auch senden. Er meldet sich mit einem API-Schlüssel von oben an.</p>
+              <div class="set-row set-row--check">
+                <label class="fd-form-label" for="mcp-on" data-i18n="pg.mcp-zugang-einschalten">MCP-Zugang einschalten</label>
+                <div class="set-field"><input type="checkbox" id="mcp-on"> <span id="mcp-msg" class="form-msg" role="status"></span></div>
+              </div>
+              <div class="set-row">
+                <span class="fd-form-label" data-i18n="pg.adresse">Adresse</span>
+                <div class="set-field"><code id="mcp-url" class="mcp-url"></code></div>
+              </div>
+            </form>
+
+            <div class="set-sub">
+              <h4 class="fd-title fd-title--h5 set-subtitle" data-i18n="api.ref">Beschreibung aller Endpunkte</h4>
+              <p class="set-intro" data-i18n="api.ref.hint">Funk! beschreibt seine API selbst: jeder Endpunkt mit Parametern und Antwort, direkt im Browser ausprobierbar (mit deiner Anmeldung).</p>
+              <p><a id="api-guide" class="fd-link" href="/api/docs" target="_blank" rel="noopener" data-i18n="api.open">API-Beschreibung öffnen</a> · <a class="fd-link" href="/api/openapi.json" target="_blank" rel="noopener">openapi.json</a></p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ---------------------------------------------------------------- Sicherheit -->
+        <section class="set-pane" data-pane="security" hidden>
+          <h3 class="fd-title fd-title--h4" data-i18n="set.security">Sicherheit</h3>
+          <p id="sec-where" class="set-intro"></p>
+          <form id="sec-form" class="card" autocomplete="off" data-bwignore="true" data-autosave>
+            <h4 class="fd-title fd-title--h5 set-subtitle" data-i18n="sec.policy">Anmeldung</h4>
+            <div class="set-row set-row--check">
+              <label class="fd-form-label" for="sec-ext" data-i18n="sec.ext">Von außen nur mit zweitem Faktor</label>
+              <div class="set-field"><input type="checkbox" id="sec-ext"></div>
+              <p class="set-hint"><span data-i18n="sec.ext.hint">Konten ohne zweiten Faktor können sich dann nur noch im Heimnetz anmelden. Einschalten lässt sich das erst, wenn dein eigenes Konto einen hat.</span>
+                <span id="sec-without" class="is-warn" hidden></span></p>
+            </div>
+            <div class="set-row set-row--check">
+              <label class="fd-form-label" for="sec-int" data-i18n="sec.int">Zweiten Faktor auch im Heimnetz verlangen</label>
+              <div class="set-field"><input type="checkbox" id="sec-int"></div>
+              <p class="set-hint" data-i18n="sec.int.hint">Sonst reicht zu Hause das Passwort. Von außen fragt Funk! immer nach dem Code, wenn ein Konto einen zweiten Faktor hat.</p>
+            </div>
+
+            <div class="set-sub">
+              <h4 class="fd-title fd-title--h5 set-subtitle" data-i18n="oidc.title">Anmeldung über Pocket ID</h4>
+              <p class="set-intro" data-i18n="oidc.intro">Statt Benutzer und Passwort meldet man sich mit dem Passkey bei Pocket ID (oder einem anderen OpenID-Connect-Anbieter) an. Benutzer und Passwort bleiben immer möglich – so kommt man auch hinein, wenn der Anbieter einmal ausfällt.</p>
+              <div class="set-row set-row--check">
+                <label class="fd-form-label" for="oidc-on" data-i18n="oidc.on">Einschalten</label>
+                <div class="set-field"><input type="checkbox" id="oidc-on"></div>
+                <p class="set-hint" data-i18n="oidc.on.hint">Die Anmeldeseite zeigt dann einen zweiten Knopf.</p>
+              </div>
+              <div class="set-row">
+                <label class="fd-form-label" for="oidc-issuer" data-i18n="oidc.issuer">Adresse des Anbieters</label>
+                <div class="set-field"><input class="fd-input set-wide" id="oidc-issuer" placeholder="https://id.example.org" autocomplete="off" spellcheck="false" autocapitalize="off"></div>
+              </div>
+              <div class="set-row">
+                <label class="fd-form-label" for="oidc-client" data-i18n="oidc.client">Client-ID</label>
+                <div class="set-field"><input class="fd-input set-wide" id="oidc-client" autocomplete="off" spellcheck="false" autocapitalize="off"></div>
+              </div>
+              <div class="set-row">
+                <label class="fd-form-label" for="oidc-secret" data-i18n="oidc.secret">Client-Secret</label>
+                <div class="set-field inline">
+                  <input class="fd-input masked set-wide" id="oidc-secret" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" data-bwignore="true" data-1p-ignore="true" data-lpignore="true" data-form-type="other">
+                  <button id="oidc-clear-secret" class="fd-button fd-button--transparent" type="button" data-i18n="ai.clearkey">Entfernen</button>
+                </div>
+              </div>
+              <div class="set-row">
+                <span class="fd-form-label" data-i18n="oidc.callback">Rücksprungadresse</span>
+                <div class="set-field inline">
+                  <input class="fd-input set-wide" id="oidc-callback" readonly data-nosave>
+                  <button id="oidc-copy" class="fd-button fd-button--transparent" type="button" data-i18n="oidc.copy">Kopieren</button>
+                </div>
+                <p class="set-hint" data-i18n="oidc.callback.hint">So beim Anbieter eintragen (in Pocket ID: Callback-URL des Clients).</p>
+              </div>
+              <div class="set-row">
+                <label class="fd-form-label" for="oidc-name" data-i18n="oidc.name">Text auf dem Knopf</label>
+                <div class="set-field"><input class="fd-input" id="oidc-name" placeholder="Pocket ID" autocomplete="off"></div>
+                <p class="set-hint" data-i18n="oidc.name.hint">„Mit … anmelden“.</p>
+              </div>
+              <div class="set-row set-row--check">
+                <label class="fd-form-label" for="oidc-create" data-i18n="oidc.create">Neue Konten anlegen</label>
+                <div class="set-field"><input type="checkbox" id="oidc-create"></div>
+                <p class="set-hint" data-i18n="oidc.create.hint">Wer sich zum ersten Mal über den Anbieter anmeldet, bekommt ein einfaches Konto ohne Administratorrechte. Ein Konto mit gleichem Benutzernamen wird verknüpft. Aus: nur vorhandene Konten.</p>
+              </div>
+              <p id="oidc-linked" class="set-hint"></p>
+              <div class="set-actions">
+                <button id="oidc-test" class="fd-button" type="button" data-i18n="oidc.test">Verbindung prüfen</button>
+                <span id="oidc-msg" class="form-msg" role="status"></span>
+              </div>
+            </div>
+
+            <div class="set-sub">
+              <h4 class="fd-title fd-title--h5 set-subtitle" data-i18n="sec.nets">Heimnetz</h4>
+              <div class="set-row">
+                <label class="fd-form-label" for="sec-nets" data-i18n="sec.nets.label">Adressbereiche</label>
+                <div class="set-field"><textarea class="fd-input sec-nets set-wide" id="sec-nets" rows="3" spellcheck="false" autocapitalize="off"></textarea></div>
+                <p class="set-hint"><span data-i18n="sec.nets.hint">Adressbereiche, die als „zu Hause“ gelten (LAN, VPN). Alles andere ist „von außen“. Leer lassen für die Vorgabe.</span>
+                  <span id="sec-nets-here"></span></p>
+              </div>
+            </div>
+
+            <div class="set-sub">
+              <h4 class="fd-title fd-title--h5 set-subtitle" data-i18n="sec.ntfy">Benachrichtigungen per ntfy</h4>
+              <div class="set-row">
+                <label class="fd-form-label" for="sec-url" data-i18n="sec.url">Topic-Adresse</label>
+                <div class="set-field"><input class="fd-input set-wide" id="sec-url" placeholder="https://ntfy.example.org/funk" autocomplete="off" spellcheck="false"></div>
+              </div>
+              <div class="set-row">
+                <label class="fd-form-label" for="sec-token" data-i18n="sec.token">Zugangs-Token</label>
+                <div class="set-field inline">
+                  <input class="fd-input masked set-wide" id="sec-token" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" data-bwignore="true" data-1p-ignore="true" data-lpignore="true" data-form-type="other">
+                  <button id="sec-clear-token" class="fd-button fd-button--transparent" type="button" data-i18n="ai.clearkey">Entfernen</button>
+                </div>
+              </div>
+              <div class="set-row">
+                <span class="fd-form-label" data-i18n="sec.when">Melden bei</span>
+                <div class="set-field sec-checks">
+                  <label class="check"><input type="checkbox" id="sec-n-ext"> <span data-i18n="sec.n.ext">jeder Anmeldung von außen</span></label>
+                  <label class="check"><input type="checkbox" id="sec-n-lock"> <span data-i18n="sec.n.lock">gesperrtem Konto nach Fehlversuchen</span></label>
+                  <label class="check"><input type="checkbox" id="sec-n-2fa"> <span data-i18n="sec.n.2fa">Änderungen am zweiten Faktor und benutzten Wiederherstellungscodes</span></label>
+                </div>
+                <p class="set-hint" data-i18n-html="pg.meldungen-des-wächters-schaltest">Meldungen des Wächters schaltest du unter <a class="fd-link" href="#/einstellungen/waechter">Wächter</a> ein.</p>
+              </div>
+            </div>
+            <div class="set-actions">
+              <button id="sec-test" class="fd-button" type="button" data-i18n="sec.test">Testnachricht</button>
+              <span id="sec-msg" class="form-msg" role="status"></span>
+            </div>
+          </form>
+        </section>
+
+        <!-- ---------------------------------------------------------------- System -->
+        <section class="set-pane" data-pane="system" hidden>
+          <h3 class="fd-title fd-title--h4" data-i18n="set.system">System</h3>
+          <div class="card">
+            <dl id="sys-info" class="sys-info"></dl>
+            <button id="sys-purge" class="fd-button" type="button" data-i18n="pg.jetzt-ausdünnen">Jetzt ausdünnen</button>
+            <span id="sys-msg" class="form-msg" role="status"></span>
+          </div>
+        </section>
+
+        <!-- ---------------------------------------------------------------- Über -->
+        <section class="set-pane" data-pane="about" hidden>
+          <h3 class="fd-title fd-title--h4" data-i18n="set.about">Über</h3>
+          <div class="card">
+            <div class="set-row">
+              <span class="fd-form-label" data-i18n="sys.version">Version</span>
+              <div class="set-field"><b id="about-version"></b></div>
+            </div>
+            <div class="set-row">
+              <span class="fd-form-label" data-i18n="about.license">Lizenz</span>
+              <div class="set-field"><a class="fd-link" href="https://github.com/orohde/Funk/blob/main/LICENSE" target="_blank" rel="noopener">GNU AGPL 3.0</a></div>
+              <p class="set-hint" data-i18n="about.license.hint">Freie Software: Du darfst Funk! nutzen, ändern und weitergeben. Wer eine geänderte Fassung für andere betreibt, muss deren Quelltext offenlegen.</p>
+            </div>
+            <div class="set-row">
+              <span class="fd-form-label" data-i18n="about.links">Mehr dazu</span>
+              <div class="set-field"><a class="fd-link" href="https://github.com/orohde/Funk" target="_blank" rel="noopener" data-i18n="about.source">Quelltext</a></div>
+            </div>
+            <p class="set-intro" data-i18n="about.intro">Funk! hört bei MQTT-Brokern mit, hebt auf, was dort gesagt wird, und zeigt es als Topics, Geräte und Logbuch.</p>
+
+            <div id="upd-card" class="set-sub admin-only">
+              <h4 class="fd-title fd-title--h5 set-subtitle" data-i18n="upd.card">Neue Versionen</h4>
+              <div class="set-row set-row--check">
+                <label class="fd-form-label" for="upd-on" data-i18n="upd.f.on">Einmal am Tag nach neuen Versionen sehen</label>
+                <div class="set-field"><input type="checkbox" id="upd-on"></div>
+                <p class="set-hint" data-i18n="upd.f.hint"></p>
+              </div>
+              <p id="upd-state" class="set-intro"></p>
+              <div class="set-actions">
+                <button id="upd-check" class="fd-button" type="button" data-i18n="upd.check">Jetzt prüfen</button>
+                <span id="upd-msg" class="form-msg" role="status"></span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <!-- Handy: Leiste unten -->
+    <nav class="fk-tabs only-mobile-flex" aria-label="Seiten" data-i18n-aria="pg.seiten">
+      <a href="#/geraete" data-page="devices" data-i18n-html="pg.geräte2"><i>◉</i>Geräte</a>
+      <a href="#/" data-page="topics"><i>☰</i>Topics</a>
+      <a href="#/live" data-page="live"><i>≋</i>Live</a>
+      <a href="#/merkliste" data-page="favs" data-i18n-html="pg.merkliste2"><i>★</i>Merkliste</a>
+    </nav>
+  </section>
+
+  <dialog id="upd-dlg" class="ai-dlg upd-dlg" aria-labelledby="upd-dlg-title">
+    <div class="ai-dlg-form">
+      <h4 id="upd-dlg-title" class="fd-title fd-title--h5"></h4>
+      <p id="upd-dlg-intro" class="set-hint"></p>
+      <h5 class="upd-sub" data-i18n="upd.how">So aktualisierst du</h5>
+      <ul class="upd-how">
+        <li><b>Unraid:</b> <span data-i18n="upd.unraid"></span></li>
+        <li><b>Synology:</b> <span data-i18n="upd.syno"></span></li>
+        <li><b>Docker Compose:</b> <span data-i18n="upd.compose"></span>: <code>docker compose pull &amp;&amp; docker compose up -d</code></li>
+      </ul>
+      <h5 class="upd-sub" data-i18n="upd.notes">Was ist neu</h5>
+      <div id="upd-dlg-notes" class="upd-notes"></div>
+      <div class="form-actions">
+        <a id="upd-dlg-link" class="fd-button fd-button--transparent" target="_blank" rel="noopener" data-i18n="upd.release">Alle Änderungen</a>
+        <button id="upd-dlg-close" class="fd-button fd-button--emphasized" type="button" data-i18n="upd.close">Schließen</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ============================== Senden ============================== -->
+  <dialog id="send-dlg" class="ai-dlg fk-dlg" aria-labelledby="send-title">
+    <form id="send-form" class="ai-dlg-form" method="dialog">
+      <h4 id="send-title" class="fd-title fd-title--h5" data-i18n="pg.nachricht-senden">Nachricht senden</h4>
+      <div class="form-grid fk-send-grid">
+        <label class="fd-form-label" for="send-broker">Broker</label>
+        <select id="send-broker" class="fd-input"></select>
+        <label class="fd-form-label" for="send-template" data-i18n="pg.vorlage">Vorlage</label>
+        <div class="inline"><select id="send-template" class="fd-input"><option value="">–</option></select>
+          <button id="send-save-tpl" class="fd-button fd-button--transparent" type="button" title="Als Vorlage merken" data-i18n="pg.als-vorlage" data-i18n-title="pg.als-vorlage-merken">Als Vorlage …</button>
+          <button id="send-del-tpl" class="fd-button fd-button--transparent" type="button" hidden data-i18n="pg.vorlage-löschen">Vorlage löschen</button></div>
+        <label class="fd-form-label" for="send-topic">Topic</label>
+        <input id="send-topic" class="fd-input" required spellcheck="false" autocomplete="off" list="send-topics">
+        <label class="fd-form-label" for="send-payload" data-i18n="pg.inhalt">Inhalt</label>
+        <textarea id="send-payload" class="fd-input fk-mono" rows="7" spellcheck="false"></textarea>
+        <span></span>
+        <div class="inline fk-send-opts">
+          <label class="check"><input type="checkbox" id="send-retain"> Retain</label>
+          <label>QoS <select id="send-qos" class="fd-input fk-small-select"><option>0</option><option>1</option><option>2</option></select></label>
+          <span id="send-json" class="set-hint"></span>
+        </div>
+      </div>
+      <datalist id="send-topics"></datalist>
+      <p id="send-error" class="ask-error" role="alert" hidden></p>
+      <div class="form-actions">
+        <button id="send-cancel" class="fd-button fd-button--transparent" type="button" data-i18n="btn.cancel">Abbrechen</button>
+        <button class="fd-button fd-button--emphasized" type="submit" data-i18n="pg.senden">Senden</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ============================== Fragen (KI) ============================== -->
+  <dialog id="ask-ai-dlg" class="ai-dlg fk-dlg fk-ask" aria-labelledby="ai-title">
+    <form id="ai-form" class="ai-dlg-form" method="dialog">
+      <h4 id="ai-title" class="fd-title fd-title--h5" data-i18n="pg.frag-funk">Frag Funk!</h4>
+      <textarea id="ai-q" class="fd-input" rows="2" placeholder="z. B. „Warum ging heute um 7:10 das Küchenlicht nicht an?“ oder „Welche Geräte haben wenig Akku?“" data-i18n-placeholder="pg.z-b-warum-ging"></textarea>
+      <div class="inline fk-ask-opts">
+        <label class="check"><input type="checkbox" id="ai-use-at"> <span data-i18n="pg.zeitpunkt">Zeitpunkt</span></label>
+        <input id="ai-at" type="datetime-local" class="fd-input fk-small-input" step="1" disabled>
+        <span class="set-hint" data-i18n="pg.sonst-erkennt-funk-eine">sonst erkennt Funk! eine Uhrzeit in der Frage</span>
+      </div>
+      <div id="ai-answer" class="fk-answer" hidden></div>
+      <div class="form-actions">
+        <button id="ai-close" class="fd-button fd-button--transparent" type="button" data-i18n="pg.schließen">Schließen</button>
+        <button id="ai-go" class="fd-button fd-button--emphasized" type="submit" data-i18n="pg.fragen">Fragen</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="ask-dlg" class="ai-dlg ed-dlg" aria-labelledby="ask-title">
+    <form id="ask-form" class="ai-dlg-form" method="dialog">
+      <h4 id="ask-title" class="fd-title fd-title--h5"></h4>
+      <p id="ask-text" class="set-hint" hidden></p>
+      <div id="ask-fields" class="form-grid"></div>
+      <p id="ask-error" class="ask-error" role="alert" hidden></p>
+      <div class="form-actions">
+        <button id="ask-cancel" class="fd-button fd-button--transparent" type="button" data-i18n="btn.cancel">Abbrechen</button>
+        <button id="ask-ok" class="fd-button fd-button--emphasized" type="submit"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="ctx-menu" hidden></div>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js"></script>
+  <script src="funk.js"></script>
+  <script src="i18n-fr.js"></script>
+  <script src="i18n-it.js"></script>
+</body>
+</html>

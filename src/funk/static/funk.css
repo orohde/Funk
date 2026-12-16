@@ -1,0 +1,202 @@
+/* Funk!: what the frame (style.css from the sister apps) does not have. Taken from draft 1. */
+
+.fk-page { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.fk-page[hidden] { display: none; }
+.fk-muted { color: var(--sapContent_LabelColor, #556b82); }
+.fk-mono, .fk-json, .fk-pl, .fk-c-topic { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+.fk-mono { font-size: .8rem; }
+.fk-pad { padding: .5rem .75rem; }
+.fk-empty { padding: 1rem; }
+.fk-small-select { width: auto; min-width: 0; height: 1.9rem; padding-top: 0; padding-bottom: 0; }
+.fk-small-input { width: 13.5rem; height: 1.9rem; }
+.fk-filter { width: 22rem; max-width: 100%; height: 1.9rem; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .8rem; }
+.fk-tiny { width: 3.5rem; height: 1.6rem; padding: 0 .3rem; }
+.fk-w100 { width: 100%; }
+.fk-color { width: 3rem; height: 1.9rem; padding: 0; border: none; background: none; }
+.fk-inline-check { margin-left: 1rem; }
+.chip.is-active { background: var(--sapButton_Selected_Background, #edf6ff); border-color: var(--sapButton_Selected_BorderColor, #0064d9); color: var(--sapButton_Selected_TextColor, #0064d9); }
+
+.fk-pill { display: inline-flex; align-items: center; gap: .3rem; padding: .05rem .5rem; border-radius: 1rem; font-size: .72rem;
+  background: var(--sapNeutralBackground, #eff1f2); color: var(--sapContent_LabelColor); white-space: nowrap; font-weight: normal; }
+.fk-pill:empty { display: none; }
+.fk-pill--ok   { background: var(--sapSuccessBackground, #f5fae5); color: var(--sapPositiveTextColor, #256f3a); }
+.fk-pill--warn { background: var(--sapWarningBackground, #fff8d6); color: var(--sapCriticalTextColor, #b44f00); }
+.fk-pill--bad  { background: var(--sapErrorBackground, #ffeaf4); color: var(--sapNegativeTextColor, #aa0808); }
+.fk-pill--info { background: var(--sapInformationBackground, #e1f4ff); color: var(--sapInformativeTextColor, #0064d9); }
+.fk-ign button { all: unset; cursor: pointer; padding-left: .2rem; }
+
+/* live indicator in the shell bar */
+.fk-live { display: inline-flex; align-items: center; gap: .4rem; font-size: .8rem; font-weight: 600; color: var(--sapShell_TextColor, #fff);
+  padding: 0 .5rem; white-space: nowrap; cursor: default; }
+.fk-pulse { width: .55rem; height: .55rem; border-radius: 50%; background: #30c060; animation: fk-pulse 1.4s infinite; }
+.fk-live.is-down .fk-pulse { background: #e0525c; animation: none; }
+@keyframes fk-pulse { 50% { opacity: .25; } }
+
+/* ------------------------------------------------------------ A: tree + message */
+.fk-layout { flex: 1; min-height: 0; display: flex; }
+.fk-tree-panel { display: flex; flex-direction: column; padding-top: .25rem; }
+.fk-favhead { margin-right: auto; padding-left: .3rem; font-size: .78rem; color: var(--sapContent_LabelColor); align-self: center; }
+.fk-favs { border-bottom: 1px solid var(--sapList_BorderColor, #e5e5e5); padding-bottom: .3rem; margin-bottom: .3rem; }
+.fk-favs:empty { display: none; }
+.fk-favs .tree-caret { color: #e9a23b; transform: none !important; }
+.fk-row { cursor: pointer; }
+.fk-row .tree-name { font-size: .85rem; flex: 1 1 auto; min-width: 4.5rem; }
+.fk-val { flex: 0 4 auto; min-width: 0; max-width: 8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .72rem;
+  color: var(--sapContent_LabelColor); font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+.fk-age { flex: none; min-width: 3.1rem; text-align: right; font-size: .72rem; color: var(--sapContent_LabelColor); }
+.tree-row.flash { animation: fk-flash 1.6s ease-out 1; }
+@keyframes fk-flash { 0% { background: var(--sapList_SelectionBackgroundColor, #ebf8ff); } 100% { background: transparent; } }
+.is-favs .tree-tools button { display: none; }
+
+.fk-msg { flex: 1; min-width: 0; overflow: auto; padding: 1rem 1.25rem 2rem; display: flex; flex-direction: column; gap: .9rem; }
+.fk-msg > * { flex-shrink: 0; }      /* a long page scrolls; the message box must not be squeezed to one line */
+.fk-none { margin: auto; text-align: center; color: var(--sapContent_LabelColor); }
+.fk-none__logo { width: 4rem; height: 4rem; opacity: .35; margin-bottom: .5rem; }
+.fk-head { display: flex; align-items: flex-start; gap: .75rem; flex-wrap: wrap; }
+.fk-head-main { flex: 1; min-width: 14rem; }
+.fk-topic { margin: 0; font-size: 1.1rem; word-break: break-all; font-weight: 600; }
+.fk-topic--small { font-size: .9rem; }
+.fk-slash { color: var(--sapContent_LabelColor); padding: 0 .1rem; font-weight: normal; }
+.fk-sub { font-size: .78rem; margin-top: .3rem; display: flex; gap: .4rem; flex-wrap: wrap; align-items: center; }
+.fk-btns { display: flex; gap: .35rem; flex-wrap: wrap; }
+.fk-when { font-size: .85rem; }
+.fk-json { margin: 0; padding: .9rem 1rem; border-radius: .6rem; background: var(--sapField_Background, #fff);
+  border: 1px solid var(--sapGroup_ContentBorderColor, #d9d9d9); line-height: 1.55; overflow: auto; white-space: pre-wrap;
+  word-break: break-word; font-size: .8rem; max-height: 60vh; }
+.fk-json .k { color: #7a3eb1; } .fk-json .s { color: #256f3a; } .fk-json .n { color: #0064d9; } .fk-json .b { color: #b44f00; }
+.fk-json .chg, .fk-json.chg { background: #fff1a8; border-radius: .2rem; padding: 0 .15rem; box-shadow: 0 0 0 1px #e8c84a; }
+[data-theme="dark"] .fk-json .k { color: #c9a4ff; } [data-theme="dark"] .fk-json .s { color: #8fe0a3; }
+[data-theme="dark"] .fk-json .n { color: #7cc4ff; } [data-theme="dark"] .fk-json .b { color: #ffb366; }
+[data-theme="dark"] .fk-json .chg { background: #5a4a00; box-shadow: 0 0 0 1px #a08400; }
+.fk-card { margin: 0; padding: .9rem 1rem; }
+.fk-card h4 { margin: 0; font-size: .85rem; }
+.fk-card-head { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; margin-bottom: .6rem; }
+.fk-card-head h4 { margin-right: auto; }
+.fk-chart { position: relative; padding-left: 3rem; }
+.fk-spark { width: 100%; height: 120px; display: block; }
+.fk-band { fill: var(--sapChart_OrderedColor_1, #5899da); opacity: .18; }
+.fk-line { fill: none; stroke: var(--sapChart_OrderedColor_1, #5899da); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.fk-chart-axis { position: absolute; left: 0; top: 0; bottom: 1.3rem; display: flex; flex-direction: column; justify-content: space-between;
+  font-size: .7rem; color: var(--sapContent_LabelColor); }
+.fk-chart-time { display: flex; justify-content: space-between; font-size: .7rem; color: var(--sapContent_LabelColor); margin-top: .2rem; }
+.fk-hist { width: 100%; border-collapse: collapse; font-size: .8rem; }
+.fk-hist td { padding: .3rem .4rem; border-top: 1px solid var(--sapList_BorderColor, #e5e5e5); vertical-align: top; }
+.fk-hist td:first-child { white-space: nowrap; color: var(--sapContent_LabelColor); width: 6.5rem; }
+.fk-hist td.fk-mono { word-break: break-all; }
+.fk-hist tr { cursor: pointer; }
+.fk-hist tr:hover td { background: var(--sapList_Hover_Background, #eaecee); }
+.fk-hist tr.is-selected td { background: var(--sapList_SelectionBackgroundColor, #ebf8ff); }
+.fk-answer { margin: 0; padding: .9rem 1rem; font-size: .9rem; line-height: 1.5; }
+.fk-answer p { margin: 0 0 .5rem; } .fk-answer ul { margin: 0 0 .5rem; padding-left: 1.2rem; } .fk-answer h5 { margin: .6rem 0 .3rem; }
+.fk-code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .82em; padding: 0 .2rem; border-radius: .2rem;
+  background: var(--sapNeutralBackground, #eff1f2); color: var(--sapLinkColor, #0064d9); text-decoration: none; }
+
+/* ------------------------------------------------------------ B: devices */
+.fk-devwrap { flex: 1; overflow: auto; padding: 1rem 1.25rem 2rem; }
+.fk-summary { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .75rem; }
+.fk-stat { padding: .7rem 1rem; border-radius: .75rem; background: var(--sapGroup_ContentBackground, #fff); border: 1px solid var(--sapGroup_ContentBorderColor, #d9d9d9); }
+.fk-stat b { display: block; font-size: 1.45rem; } .fk-stat span { font-size: .78rem; color: var(--sapContent_LabelColor); }
+.fk-stat--warn b { color: var(--sapCriticalTextColor, #b44f00); } .fk-stat--bad b { color: var(--sapNegativeTextColor, #aa0808); }
+.fk-devsec h3 { margin: 1.2rem 0 .55rem; font-size: .9rem; display: flex; gap: .5rem; align-items: center; }
+.fk-devgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr)); gap: .75rem; }
+.fk-dev { padding: .8rem 1rem; border-radius: .75rem; background: var(--sapGroup_ContentBackground, #fff);
+  border: 1px solid var(--sapGroup_ContentBorderColor, #d9d9d9); display: flex; flex-direction: column; gap: .45rem; cursor: pointer; min-width: 0; }
+.fk-dev:hover, .fk-dev:focus-visible { box-shadow: var(--sapContent_Shadow1, 0 2px 8px rgba(0,0,0,.15)); }
+.fk-dev--warn { border-color: #e9a23b; box-shadow: inset .25rem 0 #e9a23b; }
+.fk-dev--bad { border-color: #e0525c; box-shadow: inset .25rem 0 #e0525c; }
+.fk-dev-top { display: flex; align-items: center; gap: .5rem; }
+.fk-dev-top b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fk-dev-vals { display: flex; gap: .4rem .9rem; flex-wrap: wrap; }
+.fk-dev-vals div { display: flex; flex-direction: column; min-width: 0; }
+.fk-dev-vals span:first-child { font-size: .66rem; color: var(--sapContent_LabelColor); text-transform: uppercase; letter-spacing: .03em; }
+.fk-dev-vals span:last-child { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 9rem; }
+.fk-dev-probs { display: flex; gap: .3rem; flex-wrap: wrap; }
+.fk-dev-foot { display: flex; gap: .5rem; justify-content: space-between; font-size: .72rem; color: var(--sapContent_LabelColor); }
+.fk-dev-foot span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fk-dev-foot span:last-child { flex: none; }
+
+/* ------------------------------------------------------------ C: live */
+.fk-timebox { display: inline-flex; align-items: center; gap: .4rem; flex-wrap: wrap; margin-left: auto; font-size: .85rem; }
+.fk-stream { flex: 1; min-width: 0; overflow: auto; }
+.fk-table { width: 100%; border-collapse: collapse; font-size: .8rem; }
+.fk-table th { position: sticky; top: 0; text-align: left; padding: .45rem .6rem; background: var(--sapList_HeaderBackground, #fff);
+  border-bottom: 1px solid var(--sapList_BorderColor, #e5e5e5); font-weight: 600; z-index: 1; }
+.fk-table td { padding: .32rem .6rem; border-bottom: 1px solid var(--sapList_BorderColor, #eee); white-space: nowrap; }
+.fk-stream tbody tr { cursor: pointer; }
+.fk-stream tbody tr:hover td { background: var(--sapList_Hover_Background, #eaecee); }
+.fk-c-time { width: 7.5rem; color: var(--sapContent_LabelColor); font-variant-numeric: tabular-nums; }
+.fk-c-topic { max-width: 22rem; overflow: hidden; text-overflow: ellipsis; }
+.fk-c-topic .area-dot { margin-right: .35rem; }
+.fk-pl { max-width: 0; width: 55%; overflow: hidden; text-overflow: ellipsis; color: var(--sapContent_LabelColor); }
+.fk-c-flag { width: 2rem; }
+.fk-stream tr.sel td { background: var(--sapList_SelectionBackgroundColor, #ebf8ff); }
+.fk-stream tr.is-mark td { box-shadow: inset 0 2px #e9a23b, inset 0 -2px #e9a23b; }
+.fk-stream tr.new td { animation: fk-flash 2.4s ease-out 1; }
+.fk-side { width: var(--side-w, 26rem); flex: none; overflow: auto; padding: 1rem; display: flex; flex-direction: column; gap: .7rem;
+  background: var(--sapList_Background, #fff); }
+.fk-side .fk-json { max-height: 40vh; }
+.fk-rate-head { display: flex; justify-content: space-between; font-size: .75rem; color: var(--sapContent_LabelColor); }
+.fk-rate { display: flex; align-items: flex-end; gap: 2px; height: 32px; }
+.fk-rate i { flex: 1; max-width: 6px; background: var(--sapChart_OrderedColor_1, #5899da); border-radius: 1px; opacity: .85; }
+.fk-ctx-head { margin: .4rem 0 .2rem; font-size: .8rem; }
+.fk-ctx-topic { word-break: break-all; }
+#lv-ctx .fk-hist td:first-child { width: 4rem; font-variant-numeric: tabular-nums; }
+
+/* ------------------------------------------------------------ settings */
+.fk-brlist { display: flex; flex-direction: column; gap: .5rem; margin-bottom: 1rem; }
+.fk-broker { display: flex; align-items: center; gap: .75rem; margin: 0; flex-wrap: wrap; }
+.fk-broker-main { flex: 1; min-width: 14rem; }
+.fk-broker-main .fk-muted { font-size: .8rem; }
+.fk-tiers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin-bottom: .5rem; }
+.fk-tier { padding: .9rem; border-radius: .6rem; border: 1px solid var(--sapGroup_ContentBorderColor, #d9d9d9); }
+.fk-tier b { display: block; margin-bottom: .25rem; } .fk-tier p { margin: .35rem 0 0; font-size: .78rem; color: var(--sapContent_LabelColor); }
+.fk-bar { height: .6rem; border-radius: .3rem; background: var(--sapNeutralBackground, #eee); overflow: hidden; display: flex; margin: .2rem 0 .35rem; }
+.fk-bar i { display: block; height: 100%; }
+.fk-rules td, .fk-rules th { white-space: normal; }
+.fk-rules td:first-child { min-width: 14rem; }
+
+/* dialogs */
+.fk-dlg { width: min(40rem, 96vw); }
+.fk-send-grid { grid-template-columns: 6rem minmax(0, 1fr); }
+.fk-send-grid .inline { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+.fk-send-opts { font-size: .85rem; }
+#send-payload { width: 100%; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .82rem; }
+.fk-ask #ai-q { width: 100%; }
+.fk-ask-opts { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; margin: .5rem 0; font-size: .85rem; }
+.fk-ask .fk-answer { max-height: 55vh; overflow: auto; border: 1px solid var(--sapGroup_ContentBorderColor, #d9d9d9); border-radius: .6rem; margin: .5rem 0; }
+.is-ok { color: var(--sapPositiveTextColor, #256f3a); } .is-warn { color: var(--sapCriticalTextColor, #b44f00); }
+
+/* ------------------------------------------------------------ narrow screens, iPhone */
+.fk-tabs { display: none; }
+@media (max-width: 900px) {
+  .fk-live { display: none; }
+  .fk-tree-panel { position: static; transform: none; box-shadow: none; width: 100% !important; flex: 1; border-right: none; }
+  .shell-home { display: inline-flex; }
+  .fk-layout #split-tree, .fk-layout #split-side { display: none; }
+  #fk-layout-topics .fk-msg { display: none; }
+  #fk-layout-topics.is-msg .fk-tree-panel { display: none; }
+  #fk-layout-topics.is-msg .fk-msg { display: flex; padding: .75rem .9rem 2rem; }
+  .fk-row { padding-top: .55rem; padding-bottom: .55rem; }
+  .fk-val { max-width: 6rem; }
+  .fk-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .fk-summary .fk-stat:nth-child(n+4) { display: none; }
+  .fk-devwrap { padding: .75rem; }
+  .fk-devgrid { grid-template-columns: 1fr; gap: .5rem; }
+  .fk-side { display: none; }
+  .fk-timebox { margin-left: 0; }
+  .fk-c-time { width: 5.5rem; }
+  .fk-c-topic { max-width: 9rem; }
+  .fk-tiers { grid-template-columns: 1fr; }
+  .fk-tabs { display: flex; flex: none; justify-content: space-around; padding: .4rem 0 calc(.4rem + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--sapList_BorderColor, #e5e5e5); background: var(--sapShellColor, #fff); }
+  .fk-tabs a { display: flex; flex-direction: column; align-items: center; gap: .1rem; font-size: .68rem; text-decoration: none;
+    color: var(--sapContent_LabelColor); min-width: 4rem; }
+  .fk-tabs a.is-active { color: var(--sapSelectedColor, #0064d9); font-weight: 600; }
+  .fk-tabs i { font-style: normal; font-size: 1.2rem; line-height: 1.2; }
+  .fk-nav { display: none; }
+  .toolbar { gap: .5rem; padding: .4rem .6rem; flex-wrap: wrap; }
+  .fk-filter { width: 100%; }
+  .fk-send-grid { grid-template-columns: 1fr; }
+  #settings:not([hidden]) ~ .fk-tabs { display: none; }
+}
+@media (min-width: 901px) { .fk-back { display: none !important; } }

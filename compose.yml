@@ -1,0 +1,17 @@
+# Example deployment. Start it and open the page: the first visit (from the home network)
+# creates the first administrator, the first broker is added under Settings → Broker.
+# FUNK_MQTT_URL sets up a first broker by itself (only while there is none).
+services:
+  funk:
+    image: ghcr.io/orohde/funk:latest
+    container_name: funk
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8500}:8000"
+    volumes:
+      - ./data:/data          # messages, settings, accounts
+    environment:
+      - TZ=Europe/Berlin
+      # - PUID=1000           # owner of ./data (the container starts as root and switches)
+      # - PGID=1000
+      # - FUNK_MQTT_URL=mqtt://user:password@broker:1883
