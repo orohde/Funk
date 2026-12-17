@@ -1,0 +1,82 @@
+/* The family look shared with Dran!, Wissen!, Ordnung! and Augenblick!: dark bar, rounded type, pills and soft
+   cards. Settings, sign-in and dialogs keep the Fiori look of the sister apps.
+   The app's own colour is --lk-acc (Funk!: lime); palette.css lets every account choose another. */
+
+:root { --lk-acc: #a3e635; --lk-acc-ink: #1f3a05; --lk-acc-soft: #eefbd6;
+  --lk-ink: #1d1b2f; --lk-bg: #fbfaff; --lk-card: #fff; --lk-soft: #f1eff7; --lk-text: #1d1b2f; --lk-muted: #6b6880;
+  --lk-line: #e6e3ee; --lk-shadow: 0 1px 0 #e9e6f1, 0 2px 10px -4px rgba(29, 27, 47, .12);
+  --lk-round: ui-rounded, "SF Pro Rounded", "Nunito", "Varela Round", system-ui, sans-serif; }
+:root[data-theme=dark] { --lk-acc-soft: #2a3a17; --lk-bg: #17151f; --lk-card: #221f2e; --lk-soft: #2a2638; --lk-text: #f3f1fa;
+  --lk-muted: #b4b0c8; --lk-line: #34304a; --lk-shadow: 0 1px 0 #2c2839, 0 4px 14px -6px rgba(0, 0, 0, .5); }
+
+/* ---------------------------------------------------------------- the bar on top */
+#view-app > .fd-shellbar { background: var(--lk-ink); box-shadow: none; border: 0; min-height: 3.25rem; }
+#view-app > .fd-shellbar .fd-shellbar__title { color: #fff; font-family: var(--lk-round); font-weight: 800; font-size: 1.15rem; }
+#view-app > .fd-shellbar .shell-logo { border-radius: .55rem; }
+#view-app > .fd-shellbar .fd-shellbar__button { color: #e9e6f5; border-radius: 99px; font-weight: 600; background: none; border: 0; box-shadow: none; }
+#view-app > .fd-shellbar .fd-shellbar__button:hover { background: #ffffff1f; color: #fff; }
+#view-app > .fd-shellbar .fd-shellbar__button.is-active { background: var(--lk-acc); color: var(--lk-acc-ink); }
+#view-app > .fd-shellbar .shell-search .fd-input { background: #ffffff14; border: 1px solid #ffffff26; color: #fff; border-radius: 99px;
+  padding-left: 1rem; box-shadow: none; }
+#view-app > .fd-shellbar .shell-search .fd-input::placeholder { color: #b9b5cf; }
+#view-app > .fd-shellbar .shell-search .fd-input:focus { border-color: var(--lk-acc); outline: 0; }
+#view-app > .fd-shellbar .inbox-badge { background: var(--lk-acc); color: var(--lk-acc-ink); font-weight: 800; }
+#view-app > .fd-shellbar .fd-shellbar__button.is-active .inbox-badge { background: var(--lk-ink); color: var(--lk-acc); }
+#view-app > .fd-shellbar .shell-icon { stroke: currentColor; }
+#view-app > .fd-shellbar .fk-live { color: #e9e6f5; background: #ffffff14; border-radius: 99px; padding: .2rem .7rem; }
+
+/* ---------------------------------------------------------------- tool bars, chips, tree */
+#view-app .fk-page { background: var(--lk-bg); color: var(--lk-text); }
+#view-app .toolbar { background: var(--lk-card); box-shadow: inset 0 -1px var(--lk-line); border: 0; }
+#view-app .toolbar .fd-button, #view-app .toolbar .fd-input { border-radius: 99px; }
+#view-app .chip { border: 0; background: var(--lk-soft); color: var(--lk-text); font-weight: 600; padding: .25rem .8rem; }
+#view-app .chip.is-active, #view-app .chip[aria-pressed="true"] { background: var(--lk-acc-soft); color: var(--lk-text); box-shadow: inset 0 0 0 1.5px var(--lk-acc); }
+#view-app .chip[aria-pressed="false"] { opacity: .55; }
+
+#view-app .tree-panel { background: var(--lk-card); border-right: 0; box-shadow: 1px 0 0 var(--lk-line); padding: .5rem .4rem; }
+#view-app .tree-row { border-radius: 99px; margin: 1px 0; }
+#view-app .tree-row:hover { background: var(--lk-soft); }
+#view-app .tree-row.is-selected { background: var(--lk-acc-soft); box-shadow: none; font-weight: 700; color: var(--lk-text); }
+#view-app .tree-tool { border-radius: 99px; }
+#view-app .fk-favhead { font-family: var(--lk-round); font-weight: 800; color: var(--lk-muted); }
+#view-app .fk-favs { border-bottom-color: var(--lk-line); }
+#view-app .splitter { background: var(--lk-bg); }
+
+/* ---------------------------------------------------------------- A: one topic */
+#view-app .fk-msg { background: var(--lk-bg); }
+#view-app .fk-topic { font-family: var(--lk-round); font-weight: 800; font-size: 1.25rem; }
+#view-app .fk-msg .card, #view-app .fk-card { background: var(--lk-card); border: 0; border-radius: 1.1rem; box-shadow: var(--lk-shadow); }
+#view-app .fk-card h4 { font-family: var(--lk-round); font-weight: 800; font-size: .95rem; }
+#view-app .fk-json { background: var(--lk-soft); border: 0; border-radius: .9rem; }
+#view-app .fk-hist tr:hover td { background: var(--lk-soft); }
+#view-app .fk-hist tr.is-selected td { background: var(--lk-acc-soft); }
+#view-app .fk-msg .fd-button, #view-app .fk-side .fd-button { border-radius: 99px; }
+#view-app .fk-none__logo { opacity: .5; border-radius: 1rem; }
+
+/* ---------------------------------------------------------------- B: devices */
+#view-app .fk-devwrap { background: var(--lk-bg); }
+#view-app .fk-stat { background: var(--lk-card); border: 0; border-radius: 1.1rem; box-shadow: var(--lk-shadow); }
+#view-app .fk-stat b { font-family: var(--lk-round); font-weight: 900; font-size: 1.7rem; }
+#view-app .fk-summary .fk-stat:first-child { background: var(--lk-acc); color: var(--lk-acc-ink); }
+#view-app .fk-summary .fk-stat:first-child span { color: var(--lk-acc-ink); opacity: .8; }
+#view-app .fk-devsec h3 { font-family: var(--lk-round); font-weight: 800; font-size: 1.1rem; color: var(--lk-text); }
+#view-app .fk-dev { background: var(--lk-card); border: 0; border-radius: 1.1rem; box-shadow: var(--lk-shadow); position: relative; overflow: hidden; }
+#view-app .fk-dev:hover, #view-app .fk-dev:focus-visible { box-shadow: 0 0 0 2px var(--lk-acc), var(--lk-shadow); }
+#view-app .fk-dev--warn { box-shadow: inset .35rem 0 #e9a23b, var(--lk-shadow); }
+#view-app .fk-dev--bad { box-shadow: inset .35rem 0 #e0525c, var(--lk-shadow); }
+#view-app .fk-dev--warn:hover { box-shadow: inset .35rem 0 #e9a23b, 0 0 0 2px var(--lk-acc), var(--lk-shadow); }
+#view-app .fk-dev--bad:hover { box-shadow: inset .35rem 0 #e0525c, 0 0 0 2px var(--lk-acc), var(--lk-shadow); }
+#view-app .fk-dev-top b { font-family: var(--lk-round); font-weight: 800; }
+#view-app .fk-dev-vals span:first-child, #view-app .fk-dev-foot { color: var(--lk-muted); }
+
+/* ---------------------------------------------------------------- C: live */
+#view-app .fk-stream { background: var(--lk-card); }
+#view-app .fk-table th { background: var(--lk-card); border-bottom-color: var(--lk-line); font-family: var(--lk-round); font-weight: 800; }
+#view-app .fk-table td { border-bottom-color: var(--lk-line); }
+#view-app .fk-stream tbody tr:hover td { background: var(--lk-soft); }
+#view-app .fk-stream tr.sel td { background: var(--lk-acc-soft); }
+#view-app .fk-side { background: var(--lk-bg); }
+#view-app .fk-rate-head { font-family: var(--lk-round); font-weight: 800; }
+
+#view-app :is(.fk-page) .fd-button--emphasized { background: var(--lk-ink); color: var(--lk-acc); border-color: var(--lk-ink); }
+:root[data-theme=dark] #view-app :is(.fk-page) .fd-button--emphasized { background: var(--lk-acc); color: var(--lk-acc-ink); border-color: var(--lk-acc); }

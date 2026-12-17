@@ -27,6 +27,7 @@ Funk! ist die Schwester von [Ordnung!](https://github.com/orohde/Ordnung) (Dokum
 - **Planbarer Speicher.** Jede Nachricht ein paar Tage im Wortlaut, Zahlen als 5-Minuten-Mittel ein Jahr lang, die letzte Nachricht jedes Topics dauerhaft. Ausnahmen je Topic-Muster, z. B. der Spiegel von Home Assistant nur drei Tage und nur bei geändertem Inhalt.
 - **REST-API und MCP.** Alles, was die Oberfläche kann, geht auch über die API (ausprobieren unter `/api/docs`). Für KI-Assistenten gibt es einen MCP-Endpunkt unter `/api/mcp`. Schlüssel entstehen unter *Einstellungen → Verbindungen*, nur lesen oder lesen und schreiben.
 - **Anmeldung** mit Benutzer und Passwort, zweitem Faktor (Authenticator-App), Anmeldung über Pocket ID oder einen anderen OpenID-Connect-Anbieter. Hell und dunkel, auf dem Handy mit Leiste unten.
+- **Deine Farbe.** Jedes Konto wählt seine Akzentfarbe unter *Einstellungen → Allgemein* – Limette als Vorgabe, neun weitere zur Wahl, gleich in allen Programmen der [Familien-Suite](https://worldgate.de/familie/).
 
 <table>
 <tr><td><img src="docs/screenshots/de/02-geraete.jpg" alt="Geräte, Auffälliges zuerst"></td><td><img src="docs/screenshots/de/03-live.jpg" alt="Das Logbuch"></td></tr>

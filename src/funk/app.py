@@ -88,6 +88,7 @@ class SecurityChange(BaseModel):
 
 class MyPrefs(BaseModel):
     language: str | None = Field(None, max_length=5)
+    accent: str | None = Field(None, max_length=20, description="colour of the look: one of palette.css, '' = the app's own")
     tree_open: list[str] | None = Field(None, max_length=5000)
 
 
@@ -517,13 +518,19 @@ def create_app(settings: Settings | None = None, background: bool = True) -> Fas
                 "recovery_left": account.public()["recovery_left"] if account else 0,
                 "external": is_external(request),
                 "is_admin": user.is_admin, "areas": readable(user), "write_areas": writable(user),
-                "language": prefs["language"]}
+                "language": prefs["language"], "accent": prefs["accent"]}
 
     @app.put("/api/me/prefs", tags=["auth"])
     def put_my_prefs(body: MyPrefs, user: User = Depends(current_user)):
+        """What follows the account from device to device: the language of the interface and the colour of the look."""
         if body.language is not None:
             try:
                 app.state.prefs.set_language(user.name, body.language)
+            except ValueError as exc:
+                raise HTTPException(status_code=400, detail=str(exc)) from exc
+        if body.accent is not None:
+            try:
+                app.state.prefs.set_accent(user.name, body.accent)
             except ValueError as exc:
                 raise HTTPException(status_code=400, detail=str(exc)) from exc
         if body.tree_open is not None:

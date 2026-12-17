@@ -1,7 +1,7 @@
 """Per-person view settings that follow the account, not the browser.
 
 Kept in ``prefs.json`` in the data folder, one entry per user name: which folders
-are expanded in the sidebar tree, the language, the documents pinned to the
+are expanded in the sidebar tree, the language, the colour of the family look, the documents pinned to the
 start page, the folders shown as a shelf of covers instead of a list, and how far each PDF
 has been read (page, of how many, finished) – kept per content, so it survives renaming and moving.
 """
@@ -14,6 +14,8 @@ import threading
 from pathlib import Path
 
 LANGUAGES = ("de", "en", "fr", "it")
+# the colours of palette.css; "" keeps the app's own
+ACCENTS = ("", "sonne", "mandarine", "koralle", "lagune", "himmel", "lavendel", "limette", "salbei", "sand", "schiefer")
 EDITORS = ("source", "rich")      # how a page opens for editing: markdown source or formatted
 ZOOM = (80, 250, 100)             # text size of pages in percent: lowest, highest, where everybody starts
 WIDTH = (40, 100, 85)             # reading width in percent of the window: a little margin to begin with
@@ -53,6 +55,7 @@ class PrefsStore:
         with self._lock:
             p = self._load().get(user, {})
         return {"tree_open": list(p.get("tree_open", [])), "language": p.get("language", ""),
+                "accent": p.get("accent") if p.get("accent") in ACCENTS else "",
                 "editor": p.get("editor") if p.get("editor") in EDITORS else "source",
                 "zoom": _within(p.get("zoom"), ZOOM), "width": _within(p.get("width"), WIDTH),
                 "shelves": list(p.get("shelves", []))}
@@ -65,6 +68,16 @@ class PrefsStore:
             users.setdefault(user, {})["language"] = language
             self._save(users)
         return language
+
+    def set_accent(self, user: str, accent: str) -> str:
+        """The colour of the family look this person chose; "" is the app's own."""
+        if accent not in ACCENTS:
+            raise ValueError("unknown colour")
+        with self._lock:
+            users = self._load()
+            users.setdefault(user, {})["accent"] = accent
+            self._save(users)
+        return accent
 
     def set_view(self, user: str, zoom: int | None = None, width: int | None = None) -> None:
         """How large and how wide pages read – follows the account to every browser."""

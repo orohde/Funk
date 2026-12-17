@@ -143,6 +143,17 @@ def test_rights_per_broker(client, api):
     assert res.status_code == 403
 
 
+
+def test_the_colour_of_the_look_follows_the_account(client):
+    from conftest import login
+    login(client)
+    assert client.get("/api/me").json()["accent"] == ""
+    assert client.put("/api/me/prefs", json={"accent": "lagune"}).json()["accent"] == "lagune"
+    assert client.get("/api/me").json()["accent"] == "lagune"
+    assert client.put("/api/me/prefs", json={"accent": "pink"}).status_code == 400       # only the colours of palette.css
+    assert client.get("/api/me").json()["accent"] == "lagune"
+    assert client.put("/api/me/prefs", json={"accent": ""}).json()["accent"] == ""
+
 def test_mcp(app, api):
     add_broker(api)
     feed(app, "zigbee2mqtt/Werkstatt", {"temperature": 11})

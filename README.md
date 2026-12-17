@@ -29,6 +29,7 @@ Funk! is the sister of [Ordnung!](https://github.com/orohde/Ordnung) (document a
 - **Storage you can plan.** Every message word for word for a few days, numbers as 5-minute averages for a year, the last message of every topic for good. Exceptions per topic pattern, e.g. Home Assistant's own mirror only three days and only when the content changes.
 - **REST API and MCP.** Everything the interface can do works over the API as well (try it under `/api/docs`). For AI assistants there is an MCP endpoint at `/api/mcp`. Keys are made under *Settings → Connections*, read-only or read and write.
 - **Sign-in** with user name and password, second factor (authenticator app), sign-in through Pocket ID or any other OpenID Connect provider. Light and dark, on the phone with a bar at the bottom.
+- **Your colour.** Every account picks its accent colour under *Settings → General* – lime by default, nine more to choose from, the same in all apps of the [family suite](https://worldgate.de/en/family/).
 
 <table>
 <tr><td><img src="docs/screenshots/en/02-geraete.jpg" alt="Devices, problems first"></td><td><img src="docs/screenshots/en/03-live.jpg" alt="The live log"></td></tr>
