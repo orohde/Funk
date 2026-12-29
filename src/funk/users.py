@@ -22,7 +22,7 @@ from .security import new_recovery_codes, new_totp_secret, recovery_hash, totp_m
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{0,31}$")
 RESERVED = {"api", "upload", "system"}   # names the app itself acts under (API keys, the upload door)
 PERMISSIONS = ("read", "write")
-MIN_PASSWORD = 12
+MIN_PASSWORD = 8            # unless the security settings say otherwise
 
 
 @dataclass
@@ -79,6 +79,7 @@ def verify_password(password: str, stored: str) -> bool:
 class UserStore:
     def __init__(self, path: Path):
         self.path = path
+        self.min_password = lambda: MIN_PASSWORD   # the app asks the security settings instead
         self._lock = threading.Lock()
 
     # ------------------------------------------------------------ storage
@@ -134,7 +135,7 @@ class UserStore:
         name = name.strip().lower()
         if not NAME_RE.match(name) or name in RESERVED:
             raise UserError("invalid user name")
-        _check_password(password)
+        _check_password(password, self.min_password())
         with self._lock:
             users = self._load()
             if only_if_empty and users:
@@ -160,7 +161,7 @@ class UserStore:
             if display_name is not None:
                 account.display_name = display_name.strip() or name
             if password:
-                _check_password(password)
+                _check_password(password, self.min_password())
                 account.password = hash_password(password)
             if is_admin is not None:
                 account.is_admin = is_admin
@@ -290,9 +291,9 @@ def _admin_count(users: dict[str, Account]) -> int:
     return sum(1 for u in users.values() if u.is_admin)
 
 
-def _check_password(password: str) -> None:
-    if len(password) < MIN_PASSWORD:
-        raise UserError(f"password too short (min. {MIN_PASSWORD})")
+def _check_password(password: str, shortest: int) -> None:
+    if len(password) < shortest:
+        raise UserError(f"password too short (min. {shortest})")
 
 
 def _clean_areas(areas: dict[str, str] | None) -> dict[str, str]:

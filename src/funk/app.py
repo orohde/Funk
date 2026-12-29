@@ -71,6 +71,7 @@ class SecurityChange(BaseModel):
     internal_networks: str | None = Field(None, max_length=2000)
     require_2fa_external: bool | None = None
     require_2fa_internal: bool | None = None
+    min_password: int | None = None
     ntfy_url: str | None = Field(None, max_length=500)
     ntfy_token: str | None = Field(None, max_length=200)
     clear_ntfy_token: bool = False
@@ -308,6 +309,7 @@ def create_app(settings: Settings | None = None, background: bool = True) -> Fas
     app.state.users = UserStore(settings.users_path)
     app.state.sessions = SessionStore(settings.data / "sessions.json")
     app.state.security = SecurityStore(settings.data / "security.json")
+    app.state.users.min_password = lambda: app.state.security.load().min_password
     app.state.notify = Notifier(app.state.security)
     app.state.networks = Networks(app.state.security.load().internal_networks or settings.internal_networks)
     app.state.apikeys = ApiKeyStore(settings.data / "apikeys.json")
@@ -515,6 +517,7 @@ def create_app(settings: Settings | None = None, background: bool = True) -> Fas
         prefs = app.state.prefs.get(user.name)
         return {"name": user.name, "display_name": user.display_name,
                 "totp": bool(account and account.has_totp),
+                "min_password": app.state.security.load().min_password,
                 "recovery_left": account.public()["recovery_left"] if account else 0,
                 "external": is_external(request),
                 "is_admin": user.is_admin, "areas": readable(user), "write_areas": writable(user),
