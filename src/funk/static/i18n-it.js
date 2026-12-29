@@ -428,6 +428,7 @@ I18N.it = {
   "fk.lv.nomatch": "Nulla corrisponde al filtro.",
   "fk.lv.nothing": "Nulla è salvato per questo periodo.",
   "fk.lv.waiting": "In attesa di messaggi …",
+  "fk.lv.skipped": "{n} saltati",
   "fk.lv.pick": "Scegli prima un momento.",
   "fk.searching": "ricerca …",
   "fk.lv.around": "Cosa è successo intorno?",

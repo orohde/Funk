@@ -3,6 +3,8 @@ import json
 import time
 from datetime import date, timedelta
 
+import pytest
+
 from funk.devices import WatchConfig, build, judge
 from funk.storage import Retention, numbers_of, topic_matches
 
@@ -241,3 +243,28 @@ def test_empty_message_takes_topic_out_of_the_tree(app, api):
     assert app.state.hub.get("haus", "nuki/alt/state") is None
     app.state.storage.flush()
     assert api.get("/api/history", params={"broker": "haus", "topic": "nuki/alt/state"}).status_code == 200
+
+
+def test_states_that_could_not_be_saved_are_due_again(app, api, monkeypatch):
+    add_broker(api)
+    hub = app.state.hub
+    feed(app, "zigbee2mqtt/Lampe", "ON")
+    with monkeypatch.context() as m:
+        def full(rows):
+            raise OSError("disk full")
+        m.setattr(app.state.storage, "save_state", full)
+        with pytest.raises(OSError):
+            hub.save()
+    assert hub.save() == 1 and hub.save() == 0
+
+
+def test_live_says_what_it_left_out(app, api):
+    add_broker(api)
+    feed(app, "a", "0")
+    seq = api.get("/api/live").json()["seq"]
+    for i in range(5):
+        feed(app, "a", str(i + 1))
+    some = api.get("/api/live", params={"after": seq, "limit": 2}).json()
+    assert [m["payload"] for m in some["messages"]] == ["4", "5"] and some["skipped"] == 3
+    assert api.get("/api/live", params={"after": seq}).json()["skipped"] == 0
+    assert api.get("/api/live", params={"limit": 2}).json()["skipped"] == 0          # the first look is no gap

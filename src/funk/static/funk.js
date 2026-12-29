@@ -694,7 +694,7 @@ const Fk = {
           this.live.rows = fresh.reverse().concat(this.live.rows).slice(0, 3000);
           this.paintLive(fresh.length);
         } else if (first) this.paintLive(0);
-        this.paintRate(r.per_minute);
+        this.paintRate(r.per_minute, r.skipped);
       } catch { /* later */ }
     }
     this.liveTimer = setTimeout(() => this.pollLive(), document.hidden ? 10000 : 1000);
@@ -716,11 +716,12 @@ const Fk = {
     if (closest) $('lv-rows').querySelector('.is-mark')?.scrollIntoView({ block: 'center' });
   },
 
-  paintRate(perMinute) {
+  paintRate(perMinute, skipped = 0) {
     const vals = perMinute || [];
     const max = Math.max(1, ...vals);
     $('lv-rate').innerHTML = vals.map(v => `<i style="height:${Math.max(2, 100 * v / max)}%" title="${v}"></i>`).join('');
-    $('lv-rate-now').textContent = vals.length ? `${vals[vals.length - 1]} / min` : '';
+    $('lv-rate-now').textContent = [vals.length ? `${vals[vals.length - 1]} / min` : '',
+      skipped ? t('fk.lv.skipped', { n: skipped }) : ''].filter(Boolean).join(' · ');
   },
 
   async timeTravel() {

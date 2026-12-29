@@ -154,13 +154,17 @@ class Hub:
             return self.topics.get((broker, topic))
 
     def live(self, after: int, brokers: list[str] | None = None, limit: int = 500) -> dict:
+        """The newest messages after a sequence number; ``skipped``: how many more there were since then."""
         with self.lock:
             rows = [r for r in self.ring if r[0] > after]
             seq = self.seq
+            skipped = max(0, self.ring[0][0] - after - 1) if after and self.ring else 0     # fell out of the ring
         if brokers is not None:
             rows = [r for r in rows if r[2] in brokers]
+        if after:
+            skipped += max(0, len(rows) - limit)
         rows = rows[-limit:]
-        return {"seq": seq, "messages": [{"seq": s, "ts": ts, "broker": b, "topic": t, "payload": text_of(p, 2000),
+        return {"seq": seq, "skipped": skipped, "messages": [{"seq": s, "ts": ts, "broker": b, "topic": t, "payload": text_of(p, 2000),
                                           "size": len(p), "qos": q, "retain": r} for s, ts, b, t, p, q, r in rows]}
 
     def per_second(self) -> float:
@@ -184,13 +188,20 @@ class Hub:
     def save(self) -> int:
         """Write changed topic states (every few seconds and at the end)."""
         with self.lock:
-            rows = []
+            rows, saved = [], []
             for st in self.topics.values():
                 if st.dirty:
                     st.dirty = False
+                    saved.append(st)
                     rows.append((st.broker, st.topic, st.payload, st.prev, st.ts, st.prev_ts, st.first_ts, st.count,
                                  int(st.retain), st.qos, st.interval))
-        self.storage.save_state(rows)
+        try:
+            self.storage.save_state(rows)
+        except Exception:
+            with self.lock:                 # not stored (disk full, database busy): they are due again next time
+                for st in saved:
+                    st.dirty = True
+            raise
         return len(rows)
 
     def snapshot(self) -> list[TopicState]:
