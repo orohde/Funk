@@ -7,7 +7,8 @@ import secrets
 from dataclasses import dataclass
 from pathlib import Path
 
-from .oidc import OidcSettings
+from fundament.files import only_one_process
+from fundament.oidc import OidcSettings
 
 
 @dataclass(frozen=True)
@@ -22,10 +23,6 @@ class Settings:
     trusted_proxies: str = ""     # who may tell the client address (X-Forwarded-For); empty = private ranges
     max_upload_mb: int = 5        # largest request body in MB (FUNK_MAX_UPLOAD_MB)
     oidc: OidcSettings = OidcSettings()   # sign-in through Pocket ID & Co. (FUNK_OIDC_*), taken over once
-
-    @property
-    def users_path(self) -> Path:
-        return self.data / "users.json"
 
 
 def _load_secret(data: Path) -> str:
@@ -46,6 +43,7 @@ def _load_secret(data: Path) -> str:
 def load_settings() -> Settings:
     data = Path(os.environ.get("FUNK_DATA", "./data")).resolve()
     data.mkdir(parents=True, exist_ok=True)
+    only_one_process(data)          # first of all: a second process must not write anything here
     return Settings(
         data=data,
         admin_user=os.environ.get("FUNK_ADMIN_USER", "admin"),

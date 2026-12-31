@@ -545,15 +545,18 @@ const Fk = {
   },
 
   async forget(d) {
+    let below = !!d.branch;
     const sure = await ask({ title: d.branch ? t('fk.forget.branch') : t('fk.forget.title'), ok: t('fk.forget.ok'),
-      fields: d.branch ? [] : [{ id: 'below', type: 'checkbox', label: t('fk.forget.below') }],
+      fields: d.branch ? [] : [{ key: 'below', type: 'checkbox', label: t('fk.forget.below') }],
       text: t(d.branch ? 'fk.forget.text.branch' : 'fk.forget.text', { topic: d.topic }),
-      run: async v => api('forget', { method: 'POST', body: JSON.stringify({ broker: d.broker, topic: d.topic, below: !!(d.branch || v.below) }) }) });
+      run: async v => {
+        below = !!d.branch || v.below;
+        return api('forget', { method: 'POST', body: JSON.stringify({ broker: d.broker, topic: d.topic, below }) });
+      } });
     if (!sure) return;
-    if (d.branch) sure.below = true;
     for (const k of [...this.items.keys()]) {
       const [b, t] = splitKey(k);
-      if (b === d.broker && (t === d.topic || (sure.below && t.startsWith(d.topic + '/')))) this.items.delete(k);
+      if (b === d.broker && (t === d.topic || (below && t.startsWith(d.topic + '/')))) this.items.delete(k);
     }
     this.selected = null;
     $('fk-msg').innerHTML = `<div class="fk-none"><p>${t('fk.forget.done')}</p></div>`;
@@ -835,7 +838,7 @@ const Fk = {
 
   async saveTemplate() {
     const r = await ask({ title: t('fk.tpl.title'), ok: t('fk.tpl.ok'),
-      fields: [{ id: 'name', label: t('fk.tpl.name'), value: $('send-topic').value.split('/').slice(-2).join(' ') }],
+      fields: [{ key: 'name', label: t('fk.tpl.name'), value: $('send-topic').value.split('/').slice(-2).join(' ') }],
       run: async v => {
         const tpl = { name: v.name.trim(), broker: $('send-broker').value, topic: $('send-topic').value.trim(),
           payload: $('send-payload').value, qos: +$('send-qos').value, retain: $('send-retain').checked };
@@ -888,13 +891,17 @@ const Fk = {
 
   refresh() { this.start(); },
 
-  async loadConnections() {
+  async loadAI() {
     const k = await api('ai');
     $('ki-on').checked = k.enabled; $('ki-provider').value = k.provider; $('ki-url').value = k.base_url;
     $('ki-model').value = k.model; $('ki-key').value = '';
     $('ki-key').placeholder = k.key_set ? t('fk.ki.saved', { hint: k.key_hint }) : '';
     $('ki-limit').value = k.monthly_limit_usd;
     $('ki-usage').textContent = t('fk.ki.usage', { n: k.month_usage.calls, cost: k.month_usage.cost.toFixed(2) });
+    syncNeeds();
+  },
+
+  async loadConnections() {
     const s = await api('system/settings');
     $('mcp-on').checked = s.mcp;
     $('mcp-url').textContent = location.origin + '/api/mcp';
@@ -908,7 +915,7 @@ const Fk = {
     if ($('ki-key').value.trim()) body.api_key = $('ki-key').value.trim();
     try {
       await api('ai', { method: 'PUT', body: JSON.stringify(body) });
-      await this.loadConnections();
+      await this.loadAI();
       setMsg($('ki-msg'), t('sec.saved'), true);
       loadStatus();
     } catch (e) { setMsg($('ki-msg'), errText(e), false); }
@@ -982,7 +989,7 @@ const Fk = {
     const b = this.brokers.find(x => x.name === name);
     const r = await ask({ title: t('fk.br.del', { name: b.label }), ok: t('fk.br.del.ok'),
       text: t('fk.br.del.text'),
-      fields: [{ id: 'forget', type: 'checkbox', label: t('fk.br.del.forget') }],
+      fields: [{ key: 'forget', type: 'checkbox', label: t('fk.br.del.forget') }],
       run: async v => api('brokers/' + enc(name) + (v.forget ? '?forget=true' : ''), { method: 'DELETE' }) });
     if (!r) return;
     State.me = await api('me');
@@ -1267,7 +1274,7 @@ const Fk = {
     $('ki-test').addEventListener('click', async () => {
       setMsg($('ki-msg'), t('fk.ki.asking'), true);
       const r = await api('ai/test', { method: 'POST' });
-      setMsg($('ki-msg'), r.ok ? t('fk.ki.answer', { model: r.model, s: r.seconds, text: r.text }) : t('fk.ki.error', { error: r.error }), r.ok);
+      setMsg($('ki-msg'), r.ok ? t('fk.ki.answer', { model: r.model, s: r.seconds, text: r.text }) : t('fk.ki.error', { error: errText({ message: r.error }) }), r.ok);
     });
     $('mcp-form').addEventListener('submit', async ev => {
       ev.preventDefault();

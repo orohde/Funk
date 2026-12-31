@@ -86,7 +86,7 @@ Einmal am Tag fragt Funk! bei `version.worldgate.de`, ob es eine neue Version gi
 
 ### Anmelden von außen
 
-**Anmeldung über Pocket ID (oder einen anderen OpenID-Connect-Anbieter):** Unter *Einstellungen → Sicherheit* Anbieter-Adresse, Client-ID und Geheimnis eintragen und die dort angezeigte Rücksprungadresse (`https://<host>/api/oidc/callback`) beim Anbieter hinterlegen. Ein Konto mit gleichem Benutzernamen wird verknüpft; Unbekannte bekommen ein einfaches Konto ohne Broker, oder gar keins, wenn du das abschaltest. Benutzer und Passwort funktionieren immer weiter – so kommst du auch hinein, wenn der Anbieter ausfällt.
+**Anmeldung über Pocket ID (oder einen anderen OpenID-Connect-Anbieter):** Unter *Einstellungen → Sicherheit* Anbieter-Adresse, Client-ID und Geheimnis eintragen und die dort angezeigte Rücksprungadresse (`https://<host>/api/oidc/callback`) beim Anbieter hinterlegen. Ein Konto mit gleichem Benutzernamen wird verknüpft, das eines Administrators oder eines schon anderswo verknüpften erst, nachdem hier dessen Passwort eingegeben wurde. Unbekannte bekommen ein einfaches Konto ohne Broker, oder gar keins, wenn du das abschaltest. Benutzer und Passwort funktionieren immer weiter – so kommst du auch hinein, wenn der Anbieter ausfällt.
 
 Funk! erkennt, ob eine Anmeldung aus dem Heimnetz oder von außen kommt, auch hinter einem Reverse Proxy. Unter *Einstellungen → Sicherheit* lässt sich der Zugang von außen auf Konten mit zweitem Faktor beschränken. Weil Funk! in deinem Haus schalten kann, überleg gut, ob du es überhaupt ins Internet stellst – ein VPN ist der ruhigere Weg.
 
@@ -110,12 +110,14 @@ Beim Abonnieren schickt ein Broker alle Retained-Nachrichten auf einmal; Mosquit
 ## Entwicklung
 
 ```bash
-python -m venv .venv && .venv/bin/pip install -e '.[dev]'
+python -m venv .venv && .venv/bin/pip install ./pakete/*.whl -e '.[dev]'
 .venv/bin/python -m pytest -q
 FUNK_DATA=./data FUNK_ADMIN_PASSWORD=test-password-1 FUNK_PORT=8500 .venv/bin/python -m funk
 ```
 
 `tools/demo/demo_feed.py` füllt einen leeren Broker mit einem erfundenen Haus (Zigbee-Geräte, eine Kamera, eine Tasmota-Steckdose; `--en` für englische Namen) – praktisch zum Ausprobieren; `tools/demo/screenshots.py` nimmt die Bilder oben auf.
+
+Was die App mit ihren Schwestern gemeinsam hat (Konten, Anmeldung, API-Schlüssel, Einstellungen), kommt als Paket [Fundament](https://github.com/orohde/Fundament) und liegt in `pakete/`.
 
 Python · FastAPI · paho-mqtt · SQLite · SAP Fundamental Styles. Die Oberfläche braucht keinen Build-Schritt.
 

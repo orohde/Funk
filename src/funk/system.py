@@ -1,15 +1,17 @@
 """System settings: retention, the watchman and the MCP switch, in ``system.json``.
 
 Changed under Settings → Aufbewahrung, Wächter and Verbindungen; a fresh installation starts with
-the defaults below.
+the defaults below. A damaged file is no fresh installation: reading it raises
+:class:`~fundament.files.DamagedFile` and nothing is written. The defaults would keep messages for a
+shorter time than somebody decided, and what is thinned out does not come back.
 """
 
 from __future__ import annotations
 
-import json
-import threading
-from dataclasses import asdict, fields
+from dataclasses import asdict
 from pathlib import Path
+
+from fundament.files import DamagedFile, judging, lock_for, read_json, typed, write_json
 
 from .devices import WatchConfig
 from .storage import Retention, clean_retention
@@ -18,30 +20,24 @@ from .storage import Retention, clean_retention
 class SystemStore:
     def __init__(self, path: Path):
         self.path = path
-        self._lock = threading.Lock()
+        self._lock = lock_for(path)
 
     def _raw(self) -> dict:
-        try:
-            raw = json.loads(self.path.read_text(encoding="utf-8"))
-        except (FileNotFoundError, ValueError, OSError):
-            return {}
-        return raw if isinstance(raw, dict) else {}
+        raw = read_json(self.path) or {}
+        for key, kind in (("retention", dict), ("watch", dict), ("mcp", bool)):
+            if key in raw and not isinstance(raw[key], kind):
+                raise DamagedFile(self.path, f"wrong value for {key}")
+        return raw
 
     def _write(self, raw: dict) -> None:
-        tmp = self.path.with_suffix(".tmp")
-        tmp.write_text(json.dumps(raw, indent=1, ensure_ascii=False), encoding="utf-8")
-        tmp.replace(self.path)
+        write_json(self.path, raw)
 
     # -------------------------------------------------------------- retention
 
     def retention(self) -> Retention:
-        raw = self._raw().get("retention")
-        if not isinstance(raw, dict):
-            return Retention()
-        try:
+        raw = self._raw().get("retention", {})
+        with judging(self.path):
             return clean_retention(raw)
-        except (ValueError, TypeError):
-            return Retention()
 
     def set_retention(self, changes: dict) -> Retention:
         with self._lock:
@@ -55,9 +51,7 @@ class SystemStore:
     # -------------------------------------------------------------- watchman
 
     def watch(self) -> WatchConfig:
-        raw = self._raw().get("watch") or {}
-        known = {f.name for f in fields(WatchConfig)}
-        return WatchConfig(**{k: v for k, v in raw.items() if k in known})
+        return typed(WatchConfig, self._raw().get("watch", {}), self.path)
 
     def set_watch(self, changes: dict) -> WatchConfig:
         limits = {"battery": (1, 100), "silence_factor": (1.5, 50), "silence_min": (1, 10080), "regular_max": (60, 7 * 86400)}
@@ -85,7 +79,7 @@ class SystemStore:
 
     @property
     def mcp(self) -> bool:
-        return bool(self._raw().get("mcp", False))
+        return self._raw().get("mcp", False)
 
     def set_mcp(self, on: bool) -> None:
         with self._lock:

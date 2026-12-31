@@ -2,11 +2,12 @@
 
 Kept in ``brokers.json`` (mode 600, the passwords are in it). A broker is what other apps of the
 family call an area: accounts get read or write rights per broker; "write" means "may send".
+A damaged file stays as it is and says so (:class:`~fundament.files.DamagedFile`): taken for an empty
+one, the next broker somebody adds would replace all the others with their passwords.
 """
 
 from __future__ import annotations
 
-import json
 import logging
 import os
 import re
@@ -17,6 +18,8 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 import paho.mqtt.client as mqtt
+
+from fundament.files import entries, lock_for, read_json, typed, write_json
 
 log = logging.getLogger("funk.mqtt")
 
@@ -55,25 +58,16 @@ class Broker:
 class BrokerStore:
     def __init__(self, path: Path):
         self.path = path
-        self._lock = threading.Lock()
+        self._lock = lock_for(path)
 
     def all(self) -> list[Broker]:
-        try:
-            raw = json.loads(self.path.read_text(encoding="utf-8"))
-        except (FileNotFoundError, ValueError):
-            return []
-        known = Broker.__dataclass_fields__
-        return [Broker(**{k: v for k, v in b.items() if k in known}) for b in raw.get("brokers", [])]
+        return [typed(Broker, b, self.path) for b in entries(read_json(self.path), "brokers", self.path)]
 
     def get(self, name: str) -> Broker | None:
         return next((b for b in self.all() if b.name == name), None)
 
     def _save(self, brokers: list[Broker]) -> None:
-        tmp = self.path.with_suffix(".tmp")
-        tmp.write_text(json.dumps({"version": 1, "brokers": [asdict(b) for b in brokers]}, indent=1,
-                                  ensure_ascii=False), encoding="utf-8")
-        os.chmod(tmp, 0o600)
-        os.replace(tmp, self.path)
+        write_json(self.path, {"version": 1, "brokers": [asdict(b) for b in brokers]})
 
     def put(self, data: dict, *, new: bool) -> Broker:
         with self._lock:

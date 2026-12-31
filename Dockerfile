@@ -3,9 +3,10 @@ FROM python:3.13-slim
 WORKDIR /app
 
 COPY pyproject.toml VERSION README.md ./
+COPY pakete/ pakete/
 COPY src/ src/
 COPY VERSION src/funk/VERSION
-RUN pip install --no-cache-dir . && rm -rf src build
+RUN pip install --no-cache-dir ./pakete/*.whl . && rm -rf src build pakete
 
 ENV FUNK_DATA=/data \
     FUNK_PORT=8000 \

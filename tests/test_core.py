@@ -1,7 +1,6 @@
 """Storage, hub, devices and the API around them – without a broker: messages go straight into the hub."""
 import json
 import time
-from datetime import date, timedelta
 
 import pytest
 
@@ -217,7 +216,7 @@ def test_branches_split_big_trees():
 
 
 def test_ask_gives_the_ai_the_moment(app, api, monkeypatch):
-    from funk.ai import Completion
+    from fundament.ai import Completion
     add_broker(api)
     now = time.time()
     feed(app, "zigbee2mqtt/Deckenlicht Küche", {"state": "OFF"}, ts=now - 30)

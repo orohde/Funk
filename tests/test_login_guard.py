@@ -6,7 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from funk.app import create_app
-from funk.security import LoginGuard
+from fundament.security import LoginGuard
 
 
 @pytest.fixture

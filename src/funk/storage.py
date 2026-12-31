@@ -27,6 +27,8 @@ from dataclasses import asdict, dataclass, field
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
+from fundament.files import DamagedFile
+
 log = logging.getLogger("funk.storage")
 
 MAX_PAYLOAD = 256 * 1024          # larger payloads are cut (camera snapshots and the like)
@@ -211,6 +213,7 @@ class Storage:
         self.state_path = data / "state.db"
         _connect(self.series_path, SERIES_SCHEMA).close()
         _connect(self.state_path, STATE_SCHEMA).close()
+        self._rules: Retention | None = None         # the last rules that could be read
         self.queue: queue.Queue = queue.Queue(maxsize=200_000)
         self.dropped = 0
         self.written = 0
@@ -226,6 +229,15 @@ class Storage:
             self.queue.put_nowait(msg)
         except queue.Full:
             self.dropped += 1
+
+    def _rules_to_write(self) -> Retention:
+        """The rules for what comes in now. With damaged settings the last known ones, and without any
+        every message word for word: too much can be thinned out later, too little does not come back."""
+        try:
+            self._rules = self.retention()
+        except DamagedFile:
+            return self._rules or Retention(exceptions=[])
+        return self._rules
 
     def _raw_for(self, ts: float) -> sqlite3.Connection:
         day = datetime.fromtimestamp(ts).strftime("%Y-%m-%d")
@@ -246,7 +258,7 @@ class Storage:
                 break
         if not batch:
             return 0
-        rules = self.retention()
+        rules = self._rules_to_write()
         width = rules.bucket
         with self._lock:
             if self._series is None:
@@ -325,7 +337,7 @@ class Storage:
 
     def purge(self, today: date | None = None) -> dict:
         """Delete what is older than allowed. Whole day files first, then the exceptions inside the
-        files that stay, then the averages."""
+        files that stay, then the averages. Nothing goes while the settings are damaged (DamagedFile)."""
         rules = self.retention()
         today = today or date.today()
         keep_raw = max([rules.raw_days] + [e["raw_days"] for e in rules.exceptions if e.get("raw_days")])
@@ -533,6 +545,8 @@ class Writer(threading.Thread):
                 if time.time() - self.last_purge > 6 * 3600:
                     self.last_purge = time.time()
                     log.info("forgotten: %s", self.storage.purge())
+            except DamagedFile as exc:
+                log.error("nothing is thinned out: %s is damaged (%s)", exc.path, exc.why)
             except Exception:
                 log.exception("writing failed")
             self.stop.wait(1.0)

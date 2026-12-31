@@ -10,7 +10,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from funk.app import create_app
-from funk.oidc import Oidc, OidcError, OidcSettings
+from fundament.oidc import Oidc, OidcError, OidcSettings
 
 
 
@@ -75,6 +75,14 @@ def _sign_in(client: TestClient, provider: Provider) -> object:
     return client.get(f"/api/oidc/callback?code=abc&state={query['state'][0]}", follow_redirects=False)
 
 
+def _link(client: TestClient, provider: Provider) -> object:
+    """An administrator is not linked by the user name alone: back from the provider, the password confirms it."""
+    res = _sign_in(client, provider)
+    assert res.headers["location"] == "/?oidc=confirm"
+    login(client)
+    return res
+
+
 def test_off_without_settings(settings):
     client = TestClient(create_app(settings, background=False))
     assert client.get("/api/setup").json()["provider"] is None
@@ -84,8 +92,13 @@ def test_off_without_settings(settings):
 def test_existing_account_is_linked_and_stays_linked(settings, provider):
     client = _app(settings)
     assert client.get("/api/setup").json()["provider"] == "Pocket ID"
-    res = _sign_in(client, provider)
-    assert res.status_code == 303 and res.headers["location"] == "/"
+    assert _sign_in(client, provider).headers["location"] == "/?oidc=confirm"
+    assert client.get("/api/me").status_code == 401
+    provider.sub = "sub-anders"                      # whoever comes next is not the one confirmed
+    login(client)
+    provider.sub = "sub-greta"
+    client.cookies.clear()
+    assert _sign_in(client, provider).headers["location"] == "/"
     assert client.get("/api/me").json()["name"] == "greta"
     assert "code_verifier" in provider.token_form
     # renamed at the provider: the fixed id still finds the account
@@ -120,7 +133,7 @@ def test_no_new_accounts_when_switched_off(settings, provider):
 
 def test_name_already_linked_to_someone_else(settings, provider):
     client = _app(settings)
-    _sign_in(client, provider)                       # greta ↔ sub-greta
+    _link(client, provider)                          # greta ↔ sub-greta
     client.cookies.clear()
     provider.sub = "sub-fremd"                       # another person calling themselves Greta
     res = _sign_in(client, provider)
@@ -139,6 +152,7 @@ def test_bad_tokens_are_refused(settings, provider, tamper):
 
 def test_state_works_once(settings, provider):
     client = _app(settings)
+    _link(client, provider)
     res = client.get("/api/oidc/login", follow_redirects=False)
     state = parse_qs(urlsplit(res.headers["location"]).query)["state"][0]
     provider.nonce = parse_qs(urlsplit(res.headers["location"]).query)["nonce"][0]
@@ -168,6 +182,7 @@ def test_provider_session_counts_as_second_factor_outside(settings, provider):
                                                                      client_secret="geheim")), background=False)
     app.state.security.update({"require_2fa_external": True})
     client = TestClient(app, client=("203.0.113.9", 5000))   # from outside
+    _link(TestClient(app, client=("10.0.0.9", 5000)), provider)          # once, at home
     _sign_in(client, provider)
     assert client.get("/api/me").status_code == 200
 
@@ -239,3 +254,20 @@ def test_new_accounts_see_and_send_nothing(settings, provider):
     login(plain, "jonas", "x" * 12)
     check(plain)
     assert sent == []
+
+
+def test_an_address_without_scheme_locks_nobody_out(settings):
+    """Earlier versions took it over from the environment as it was."""
+    odd = OidcSettings(issuer="id.example.test", client_id="funk", client_secret="geheim")
+    client = TestClient(create_app(dataclasses.replace(settings, oidc=odd), background=False))
+    login(client)
+    assert client.get("/api/setup").json()["provider"] is None
+    path = settings.data / "security.json"
+    saved = json.loads(path.read_text()) if path.exists() else {}
+    path.write_text(json.dumps({**saved, "oidc_enabled": True, "oidc_issuer": "id.example.test",
+                                "oidc_client_id": "funk", "oidc_client_secret": "geheim", "min_password": 10}))
+    client = TestClient(create_app(dataclasses.replace(settings, oidc=odd), background=False))
+    login(client)
+    sec = client.get("/api/security").json()
+    assert (sec["oidc_issuer"], sec["oidc_enabled"], sec["has_oidc_secret"], sec["min_password"]) == (ISSUER, False, True, 10)
+    assert client.put("/api/security", json={"oidc_enabled": True}).status_code == 200

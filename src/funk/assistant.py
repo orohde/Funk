@@ -11,7 +11,8 @@ import re
 import time
 from datetime import datetime
 
-from .ai import AIError, AIService
+from fundament.ai import AIError, AIService
+
 from .devices import build, judge
 from .hub import Hub, text_of
 

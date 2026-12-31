@@ -88,7 +88,7 @@ Once a day Funk! asks `version.worldgate.de` whether there is a new version. If 
 
 ### Signing in from outside
 
-**Sign-in through Pocket ID (or any OpenID Connect provider):** under *Settings → Security* enter the provider address, client ID and secret, and register the callback address shown there (`https://<host>/api/oidc/callback`) at the provider. An account with the same user name is linked; unknown people get a plain account without brokers, or none if you turn that off. User name and password always keep working, so you still get in when the provider is down.
+**Sign-in through Pocket ID (or any OpenID Connect provider):** under *Settings → Security* enter the provider address, client ID and secret, and register the callback address shown there (`https://<host>/api/oidc/callback`) at the provider. An account with the same user name is linked; an administrator's, or one linked to another provider before, only after its password has been entered here. Unknown people get a plain account without brokers, or none if you turn that off. User name and password always keep working, so you still get in when the provider is down.
 
 Funk! can tell whether a sign-in comes from the home network or from outside, also behind a reverse proxy. Under *Settings → Security* access from outside can be limited to accounts with a second factor. Since Funk! can switch things in your house, think twice before you open it to the internet at all – a VPN is the calmer way.
 
@@ -112,12 +112,14 @@ A broker sends all retained messages at once when a client subscribes; Mosquitto
 ## Development
 
 ```bash
-python -m venv .venv && .venv/bin/pip install -e '.[dev]'
+python -m venv .venv && .venv/bin/pip install ./pakete/*.whl -e '.[dev]'
 .venv/bin/python -m pytest -q
 FUNK_DATA=./data FUNK_ADMIN_PASSWORD=test-password-1 FUNK_PORT=8500 .venv/bin/python -m funk
 ```
 
 `tools/demo/demo_feed.py` fills an empty broker with an invented house (Zigbee devices, a camera, a Tasmota plug; `--en` for English names) – handy for trying things out; `tools/demo/screenshots.py` takes the pictures above.
+
+What the app shares with its sister apps (accounts, sign-in, API keys, settings) comes as the package [Fundament](https://github.com/orohde/Fundament), which lies in `pakete/`.
 
 Python · FastAPI · paho-mqtt · SQLite · SAP Fundamental Styles. The interface needs no build step.
 

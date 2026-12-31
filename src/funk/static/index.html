@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="vendor/theme_horizon_dark.css" id="theme-dark" disabled>
   <link rel="stylesheet" href="vendor/fundamental.css">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="fundament/menu.css">
   <link rel="stylesheet" href="funk.css">
   <link rel="stylesheet" href="look.css">
   <link rel="stylesheet" href="palette.css">
@@ -177,20 +178,10 @@
 
     <!-- ============================== Einstellungen ============================== -->
     <div id="settings" class="settings" hidden>
-      <nav class="settings-nav" aria-label="Einstellungen" data-i18n-aria="pg.einstellungen">
-        <a href="#/" class="settings-back" data-i18n="pg.zurück">← Zurück</a>
-        <h2 class="fd-title fd-title--h4" data-i18n="set.title">Einstellungen</h2>
-        <a class="set-link" href="#/einstellungen/allgemein" data-pane="general" data-i18n="set.general">Allgemein</a>
-        <a class="set-link" href="#/einstellungen/konto" data-pane="account" data-i18n="set.account">Mein Konto</a>
-        <a class="set-link admin-only" href="#/einstellungen/broker" data-pane="brokers">Broker</a>
-        <a class="set-link admin-only" href="#/einstellungen/aufbewahrung" data-pane="retention" data-i18n="pg.aufbewahrung">Aufbewahrung</a>
-        <a class="set-link admin-only" href="#/einstellungen/waechter" data-pane="watch" data-i18n="pg.wächter">Wächter</a>
-        <a class="set-link admin-only" href="#/einstellungen/benutzer" data-pane="users" data-i18n="set.users">Benutzer</a>
-        <a class="set-link admin-only" href="#/einstellungen/ki" data-pane="ai" data-i18n="set.ai">KI</a>
-        <a class="set-link admin-only" href="#/einstellungen/verbindungen" data-pane="connections" data-i18n="set.connections">Verbindungen</a>
-        <a class="set-link admin-only" href="#/einstellungen/sicherheit" data-pane="security" data-i18n="set.security">Sicherheit</a>
-        <a class="set-link admin-only" href="#/einstellungen/system" data-pane="system" data-i18n="set.system">System</a>
-        <a class="set-link" href="#/einstellungen/ueber" data-pane="about" data-i18n="set.about">Über</a>
+      <nav class="settings-nav" data-settings-menu aria-label="Einstellungen" data-i18n-aria="pg.einstellungen">
+        <a class="set-link admin-only" href="#/einstellungen/broker" data-pane="brokers" data-icon="broadcast">Broker</a>
+        <a class="set-link admin-only" href="#/einstellungen/aufbewahrung" data-pane="retention" data-icon="clock" data-i18n="pg.aufbewahrung">Aufbewahrung</a>
+        <a class="set-link admin-only" href="#/einstellungen/waechter" data-pane="watch" data-icon="eye" data-i18n="pg.wächter">Wächter</a>
       </nav>
       <div class="settings-body">
 
@@ -355,7 +346,7 @@
             <h4 id="br-form-title" class="fd-title fd-title--h5 set-subtitle"></h4>
             <div class="set-row">
               <label class="fd-form-label" for="br-name" data-i18n="pg.kurzname">Kurzname</label>
-              <div class="set-field"><input class="fd-input set-wide" id="br-name" pattern="[a-z0-9][a-z0-9_-]{0,31}" required placeholder="z. B. haus" data-i18n-placeholder="pg.z-b-haus"></div>
+              <div class="set-field"><input class="fd-input set-wide" id="br-name" pattern="[a-z0-9][a-z0-9_\-]{0,31}" required placeholder="z. B. haus" data-i18n-placeholder="pg.z-b-haus"></div>
               <p class="set-hint" data-i18n="pg.kleinbuchstaben-ziffern-und-steht">Kleinbuchstaben, Ziffern, - und _. Steht in Adressen und im MCP; lässt sich später nicht ändern.</p>
             </div>
             <div class="set-row">
@@ -503,7 +494,7 @@
             <h4 id="usr-form-title" class="fd-title fd-title--h5 set-subtitle"></h4>
             <div class="set-row">
               <label class="fd-form-label" for="usr-name" data-i18n="usr.name">Benutzer</label>
-              <div class="set-field"><input class="fd-input set-wide" id="usr-name" autocomplete="off" pattern="[a-z0-9][a-z0-9._-]{0,31}" required></div>
+              <div class="set-field"><input class="fd-input set-wide" id="usr-name" autocomplete="off" pattern="[A-Za-z0-9][A-Za-z0-9._\-]{0,31}" required></div>
             </div>
             <div class="set-row">
               <label class="fd-form-label" for="usr-display" data-i18n="usr.display">Anzeigename</label>
@@ -889,6 +880,7 @@
   <div id="ctx-menu" hidden></div>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
+  <script src="fundament/menu.js"></script>
   <script src="app.js"></script>
   <script src="funk.js"></script>
   <script src="i18n-fr.js"></script>

@@ -79,7 +79,7 @@ const I18N = {
     "set.users": "Benutzer",
     "set.system": "System",
     "set.ai": "KI",
-    "set.back": "← Zurück zum Archiv",
+    "set.back": "← Zurück",
     "set.storage": "Ablage",
     "st.intro": "Wo das Archiv liegt, wie lange der Papierkorb aufbewahrt und wie die Bereiche heißen. Für den Archivordner stehen die Ordner zur Auswahl, die dem Container zur Verfügung stehen.",
     "st.area.new": "Neuer Bereich",
@@ -250,6 +250,14 @@ const I18N = {
     "login.oidc.denied": "Die Anmeldung bei {name} wurde abgebrochen.",
     "login.oidc.expired": "Die Anmeldung hat zu lange gedauert. Bitte noch einmal versuchen.",
     "login.oidc.failed": "Die Anmeldung über {name} hat nicht geklappt. Bitte noch einmal versuchen.",
+    "login.oidc.confirm": "Damit {name} mit deinem Konto verknüpft wird, melde dich bitte einmal mit Benutzer und Passwort an. Der Rest geht von allein.",
+    "login.oidc.nopassword": "Bei {name} hat es geklappt, aber dein Konto hier gehört noch nicht dazu und hat kein Passwort. Bitte lass dir vom Admin eines geben und versuche es dann noch einmal.",
+    "err.damaged file": "Eine Datei der App ist beschädigt. Sie wurde nicht verändert, Einzelheiten stehen im Protokoll.",
+    "err.an administrator needs a password before the provider changes": "Bitte gib zuerst einem Administrator ein Passwort. Sonst käme nach dem Wechsel des Anbieters niemand mehr hinein.",
+    "err.monthly limit must be 0 or more": "Das Monatslimit darf nicht negativ sein. 0 heißt: ohne Limit.",
+    "err.server address must start with http:// or https://": "Die Server-Adresse muss mit http:// oder https:// beginnen.",
+    "err.API key belongs to another provider or address": "Der API-Schlüssel gehört zu einem anderen Anbieter oder einer anderen Adresse. Bitte trag ihn für diesen Anbieter noch einmal ein.",
+    "err.field": "Das Feld „{field}“ wird so nicht angenommen: {why}",
     "oidc.title": "Anmeldung über Pocket ID",
     "oidc.intro": "Statt Benutzer und Passwort meldet man sich mit dem Passkey bei Pocket ID (oder einem anderen OpenID-Connect-Anbieter) an. Benutzer und Passwort bleiben immer möglich – so kommt man auch hinein, wenn der Anbieter einmal ausfällt.",
     "oidc.on": "Einschalten",
@@ -551,7 +559,6 @@ const I18N = {
     "pg.inhalt": "Inhalt",
     "pg.nachrichten-je-minute-letzte": "Nachrichten je Minute, letzte Stunde",
     "pg.eine-zeile-anklicken-hier": "Eine Zeile anklicken: hier steht dann die ganze Nachricht und was kurz davor und danach kam.",
-    "pg.zurück": "← Zurück",
     "pg.aufbewahrung": "Aufbewahrung",
     "pg.wächter": "Wächter",
     "pg.startansicht": "Startansicht",
@@ -728,7 +735,7 @@ const I18N = {
     "set.users": "Users",
     "set.system": "System",
     "set.ai": "AI",
-    "set.back": "← Back to the archive",
+    "set.back": "← Back",
     "set.storage": "Storage",
     "st.intro": "Where the archive lives, how long the trash keeps things and what the areas are called. The archive folder is picked from the folders available to the container.",
     "st.area.new": "New area",
@@ -888,6 +895,14 @@ const I18N = {
     "login.oidc.denied": "Signing in with {name} was cancelled.",
     "login.oidc.expired": "Signing in took too long. Please try again.",
     "login.oidc.failed": "Signing in with {name} did not work. Please try again.",
+    "login.oidc.confirm": "To link your account with {name}, please sign in once with user and password. The rest happens by itself.",
+    "login.oidc.nopassword": "{name} knows you, but your account here is not linked yet and has no password. Please ask the administrator for one, then try again.",
+    "err.damaged file": "One of the app’s files is damaged. It has been left as it is; the log has the details.",
+    "err.an administrator needs a password before the provider changes": "Please give an administrator a password first. Otherwise nobody could get in after the provider changes.",
+    "err.monthly limit must be 0 or more": "The monthly limit cannot be negative. 0 means no limit.",
+    "err.server address must start with http:// or https://": "The server address must start with http:// or https://.",
+    "err.API key belongs to another provider or address": "The API key belongs to another provider or address. Please enter it again for this one.",
+    "err.field": "The field “{field}” is not accepted: {why}",
     "oidc.title": "Sign-in through Pocket ID",
     "oidc.intro": "Instead of user and password, people sign in with their passkey at Pocket ID (or another OpenID Connect provider). User and password always keep working – so you get in even when the provider is down.",
     "oidc.on": "Turn on",
@@ -1189,7 +1204,6 @@ const I18N = {
     "pg.inhalt": "Content",
     "pg.nachrichten-je-minute-letzte": "Messages per minute, last hour",
     "pg.eine-zeile-anklicken-hier": "Click a line: the whole message shows up here, with what came just before and after.",
-    "pg.zurück": "← Back",
     "pg.aufbewahrung": "Retention",
     "pg.wächter": "Watch",
     "pg.startansicht": "Start view",
@@ -1353,6 +1367,10 @@ async function api(path, options = {}) {
     let detail = `${res.status} ${res.statusText}`;
     let info = null;
     try { detail = (await res.json()).detail || detail; } catch { /* keep */ }
+    if (Array.isArray(detail)) {       // a field the server does not take: say which one
+      const f = detail[0] || {};
+      detail = t('err.field', { field: (f.loc || []).filter(x => typeof x === 'string' && x !== 'body').pop() || '?', why: f.msg || '' });
+    }
     if (detail && typeof detail === 'object') { info = detail; detail = detail.code || `${res.status}`; }
     const err = new Error(detail);
     err.status = res.status;
@@ -1602,7 +1620,7 @@ function showPane(pane) {
   if (pane === 'security') loadSecurity();
   if (pane === 'general') $('set-theme').value = theme;
   if (pane === 'connections') { Fk.loadConnections(); loadApiKey(); }
-  if (pane === 'ai') Fk.loadConnections();
+  if (pane === 'ai') Fk.loadAI();
   if (pane === 'about') loadAbout();
   if (pane === 'system') loadSystem();
   Fk.pane(pane);
@@ -2135,7 +2153,8 @@ function toast(html, action, ms = 8000) {
 
 // ------------------------------------------------- a small dialog that asks
 
-// fields: [{key, label, value, placeholder, options: [{value, label}]}]; resolves to the values, or null
+// fields: [{key, label, value, placeholder, options: [{value, label}]}], or {key, label, type: 'checkbox', value}
+// for a box to tick (true/false); resolves to the values, or null
 function ask({ title, text = '', ok, fields = [], run }) {
   const dlg = $('ask-dlg');
   $('ask-title').textContent = title;
@@ -2152,6 +2171,16 @@ function ask({ title, text = '', ok, fields = [], run }) {
     label.htmlFor = 'askf-' + f.key;
     label.textContent = f.label;
     let input;
+    if (f.type === 'checkbox') {
+      input = document.createElement('input');
+      input.type = 'checkbox';
+      input.id = 'askf-' + f.key;
+      input.checked = !!f.value;
+      label.className = 'toolbar__check ask-check';
+      label.prepend(input);
+      box.append(label);
+      continue;
+    }
     if (f.options) {
       input = document.createElement('select');
       f.options.forEach(o => input.add(new Option(o.label, o.value)));
@@ -2177,7 +2206,10 @@ function ask({ title, text = '', ok, fields = [], run }) {
     };
     form.onsubmit = async ev => {
       ev.preventDefault();
-      const values = Object.fromEntries(fields.map(f => [f.key, $('askf-' + f.key).value.trim()]));
+      const values = Object.fromEntries(fields.map(f => {
+        const input = $('askf-' + f.key);
+        return [f.key, f.type === 'checkbox' ? input.checked : input.value.trim()];
+      }));
       if (!run) return finish(values);
       $('ask-ok').disabled = true;
       try {
@@ -2236,8 +2268,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!res.ok) {
       let detail = '';
       try { detail = (await res.json()).detail || ''; } catch { /* keep */ }
+      if (detail.code) detail = detail.code;
       const msg = {
-        'code required': 'login.need.code', 'invalid code': 'login.bad.code',
+        'damaged file': 'err.damaged file', 'code required': 'login.need.code', 'invalid code': 'login.bad.code',
         'second factor required outside': 'login.need.2fa', 'locked': 'login.locked',
       }[detail] || 'login.error';
       if (detail === 'code required' || detail === 'invalid code') {
@@ -2325,6 +2358,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!$('settings').hidden) location.hash = '#/';
   });
 
+  // back from the provider, waiting for the password: also for somebody signed in already
+  if (new URLSearchParams(location.search).get('oidc') === 'confirm') { showLogin(); return; }
   try {
     await api('me');
     await showApp();
